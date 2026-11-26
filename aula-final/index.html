@@ -1,0 +1,1280 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Processos Básicos: Aula Final</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500&display=swap">
+<style>
+/* Apresentação: um slide por tela; seta direita revela o próximo passo do slide e depois avança. */
+:root{
+  --bg:#F7F8F7; --surface:#FFFFFF; --sunk:#ECEFEE; --line:#D5DBD9;
+  --fg:#172220; --muted:#566664;
+  --accent:#0B7468; --accent-fg:#FFFFFF; --accent-soft:#DCEFEC;
+  --warm:#A85A12; --warm-soft:#F6E7D4;
+  --alvo:#D2382B; --neutro:#9AA6A4;
+  --inv:#10302C; --inv-fg:#F1F7F5; --inv-muted:#A9C9C3;
+  --display:"Newsreader",Georgia,"Times New Roman",serif;
+  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#141A19; --surface:#1D2524; --sunk:#252F2D; --line:#34413F;
+  --fg:#E9EFED; --muted:#9DADAA;
+  --accent:#45CDB8; --accent-fg:#0B1F1C; --accent-soft:#1E3A36;
+  --warm:#E8A45C; --warm-soft:#3A2D1E;
+  --alvo:#F0584A; --neutro:#6E7C7A;
+  --inv:#0C211E; --inv-fg:#F1F7F5; --inv-muted:#A9C9C3; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#141A19; --surface:#1D2524; --sunk:#252F2D; --line:#34413F;
+  --fg:#E9EFED; --muted:#9DADAA;
+  --accent:#45CDB8; --accent-fg:#0B1F1C; --accent-soft:#1E3A36;
+  --warm:#E8A45C; --warm-soft:#3A2D1E;
+  --alvo:#F0584A; --neutro:#6E7C7A;
+  --inv:#0C211E; --inv-fg:#F1F7F5; --inv-muted:#A9C9C3; color-scheme:dark }
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);line-height:1.4;overflow:hidden}
+.deck{height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto;font-size:clamp(13px,min(1.85vw,3.2vh),44px)}
+#slides{min-height:0;display:grid;grid-template-rows:minmax(0,1fr);position:relative}
+.sl{display:none;min-height:0;overflow:auto;grid-template-rows:auto 1fr auto;gap:.9em;
+  padding:1.8em max(16px,3.2em,env(safe-area-inset-right,0px)) 1em max(16px,3.2em,env(safe-area-inset-left,0px))}
+.sl.on{display:grid}
+.sl.inv{background:var(--inv);color:var(--inv-fg);grid-template-rows:1fr;align-content:center}
+.sl.ask{background:var(--accent-soft);grid-template-rows:1fr}
+.center{align-self:center;display:grid;gap:.8em;max-width:34em}
+h1,h2,h3{font-family:var(--display);font-weight:600;line-height:1.12;text-wrap:balance;margin:0}
+h1{font-size:3em} h2{font-size:2em} h3{font-size:1.1em;font-family:var(--body);font-weight:600}
+p{margin:0}
+a{color:var(--accent)}
+.eyebrow{font-size:.62em;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);display:block;margin-bottom:.5em}
+.inv .eyebrow{color:var(--inv-muted)} .inv p{color:var(--inv-muted);font-family:var(--display);font-style:italic;font-size:1.25em}
+.ask h2{font-size:2.5em} .ask p{font-size:1.15em;color:var(--muted)}
+.bd{display:grid;gap:.9em;align-content:start}
+.bd.mid{align-content:center}
+.bench{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:1.4em;align-items:start}
+.bench.eq{grid-template-columns:1fr 1fr}
+.bench>*{min-width:0}
+.stage{background:var(--surface);border:1px solid var(--line);border-radius:.5em;padding:.9em;display:grid;gap:.7em}
+.read{display:grid;gap:.7em}
+.src{font-size:.6em;color:var(--muted)}
+.note{font-size:.78em;color:var(--muted)}
+.lede{font-size:1em;color:var(--muted);max-width:46em}
+.tag{display:inline-block;font-size:.6em;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:.15em .5em;border-radius:.3em;background:var(--warm-soft);color:var(--warm)}
+[data-step]{visibility:hidden} [data-step].shown{visibility:visible}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:.45em;padding:.4em .9em;font-weight:500;font-size:.85em}
+.btn.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.seg{display:flex;flex-wrap:wrap;gap:.35em}
+.seg button{border:1px solid var(--line);background:var(--surface);border-radius:99em;padding:.3em .75em;font-size:.78em}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.big{font-family:var(--display);font-weight:600;font-size:3.6em;line-height:1;color:var(--accent);font-variant-numeric:tabular-nums}
+.big small{font-family:var(--body);font-size:.3em;font-weight:500;color:var(--muted);margin-left:.4em}
+.dots{display:grid;grid-template-columns:repeat(20,1fr);gap:.22em;max-width:24em}
+.dots i{aspect-ratio:1;border-radius:50%;background:var(--sunk);border:1px solid var(--line)}
+.dots i.on{background:var(--accent);border-color:var(--accent)}
+.bars{display:grid;gap:.4em}
+.bar{display:grid;grid-template-columns:minmax(6em,36%) 1fr 3.4em;gap:.5em;align-items:center;font-size:.8em}
+.bar .track{background:var(--sunk);border-radius:.25em;height:1.3em;position:relative;overflow:hidden}
+.bar .fill{position:absolute;inset:0 auto 0 0;background:var(--neutro);border-radius:.25em;transition:width .35s ease}
+.bar.hi .fill{background:var(--accent)} .bar.warm .fill{background:var(--warm)}
+.bar .v{font-variant-numeric:tabular-nums;font-weight:600;text-align:right}
+@media (prefers-reduced-motion:reduce){.bar .fill,.rangebar i{transition:none!important}}
+.cards{display:grid;gap:.7em}
+.c2{grid-template-columns:1fr 1fr} .c3{grid-template-columns:repeat(3,1fr)} .c4{grid-template-columns:repeat(4,1fr)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:.5em;padding:.8em .9em;display:grid;gap:.3em;align-content:start}
+.card.strong{background:var(--inv);color:var(--inv-fg);border-color:var(--inv)}
+.card.soft{background:var(--accent-soft);border-color:var(--accent-soft)}
+.card b.k{font-family:var(--display);font-size:1.15em;font-weight:600}
+.card span{font-size:.82em} .card small{font-size:.62em;color:var(--muted);font-weight:600;letter-spacing:.04em}
+.card.strong small{color:var(--inv-muted)}
+.vid{display:grid;grid-template-columns:auto 1fr;gap:.7em;align-items:center;text-decoration:none;color:var(--fg);background:var(--accent-soft);border-radius:.5em;padding:.6em .9em;max-width:30em}
+.vid i{width:2em;height:2em;border-radius:50%;background:var(--accent);display:grid;place-items:center}
+.vid i::after{content:"";border-left:.65em solid var(--accent-fg);border-top:.42em solid transparent;border-bottom:.42em solid transparent;margin-left:.15em}
+.vid b{display:block;font-size:.85em} .vid span span{display:block;font-size:.68em;color:var(--muted)} .vid u{font-size:.72em;color:var(--accent);font-weight:600}
+/* palcos */
+.arena{position:relative;background:var(--sunk);border-radius:.4em;height:15em;overflow:hidden;touch-action:manipulation}
+.arena .msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:1em;color:var(--muted)}
+.arena .fix{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:2.6em;height:2.6em;border-radius:50%;border:2px solid var(--fg);background:var(--surface);font-size:1.1em;font-weight:600}
+.it{position:absolute;width:1.15em;height:1.15em;border:0;padding:0;transform:translate(-50%,-50%)}
+.it.c{border-radius:50%} .it.red{background:var(--alvo)} .it.gray{background:var(--neutro)}
+.progress{font-size:.72em;color:var(--muted);font-variant-numeric:tabular-nums}
+.fitts-start{position:absolute;left:6%;top:50%;transform:translate(-50%,-50%);width:2.3em;height:2.3em;border-radius:50%;border:2px solid var(--fg);background:var(--surface);font-weight:600}
+.fitts-t{position:absolute;top:50%;transform:translate(-50%,-50%);border-radius:50%;border:0;background:var(--alvo)}
+.hick-prompt{position:absolute;left:0;right:0;top:12%;text-align:center;font-family:var(--display);font-size:2.2em;font-weight:600}
+.hick-prompt .btn{font-family:var(--body);font-size:.4em}
+.hick-row{position:absolute;left:0;right:0;bottom:12%;display:flex;justify-content:center;gap:.4em;flex-wrap:wrap;padding:0 .5em}
+.hick-row button{width:2.5em;height:2.5em;border-radius:.4em;border:1px solid var(--line);background:var(--surface);font-weight:600}
+.ps{position:absolute;inset:0;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;justify-items:center;cursor:pointer}
+.ps-box{width:5em;height:5em;border:.14em solid var(--neutro);border-radius:.3em;display:grid;place-items:center}
+.ps-box.cue{border-color:var(--fg);border-width:.4em;background:var(--surface)}
+.ps-box i{width:1.3em;height:1.3em;border-radius:50%;background:var(--alvo)}
+.ps-fix{font-size:1.8em;font-weight:600}
+/* quadrante */
+.quad{display:grid;grid-template-columns:auto 1fr 1fr;grid-template-rows:auto 1fr 1fr;gap:.4em;font-size:.85em}
+.quad .ax{font-size:.72em;font-weight:600;color:var(--muted);align-self:center;text-align:center}
+.quad .ax.v{writing-mode:vertical-rl;transform:rotate(180deg)}
+.q{border:1px solid var(--line);border-radius:.4em;background:var(--surface);padding:.7em;min-height:5.2em;display:grid;align-content:center;gap:.15em;transition:background .2s}
+.q b{font-family:var(--display);font-size:1.15em} .q span{font-size:.85em;color:var(--muted)}
+.q.hit{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)} .q.hit span{color:var(--accent-fg)}
+.q.maybe{outline:.18em dashed var(--warm);outline-offset:-.18em}
+.q.vazio{background:var(--sunk)}
+.pick{display:grid;gap:.4em}
+.pick button{text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:.45em;padding:.5em .75em;font-size:.82em}
+.pick button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+/* votos */
+.votes{display:grid;gap:.35em}
+.vote{display:grid;grid-template-columns:minmax(9em,40%) 1fr 2em 1.8em;gap:.5em;align-items:center;font-size:.76em}
+.vote>button:first-child{text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:.45em;padding:.35em .7em}
+.vote .track{background:var(--sunk);border-radius:.25em;height:1.3em;position:relative;overflow:hidden}
+.vote .fill{position:absolute;inset:0 auto 0 0;background:var(--accent);transition:width .25s}
+.vote .v{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.vote .less{border:1px solid var(--line);background:none;border-radius:.4em;color:var(--muted);padding:0;height:1.6em}
+/* prints */
+.shot{max-width:calc(56vh*1.6);position:relative;border:1px solid var(--line);border-radius:.4em;overflow:hidden;background:var(--sunk)}
+.shot img{display:block;width:100%;height:auto}
+.mk{position:absolute;transform:translate(-50%,-50%);width:1.7em;height:1.7em;border-radius:50%;background:var(--alvo);color:#fff;font-weight:600;font-size:.8em;display:grid;place-items:center;border:.14em solid #fff}
+.items{display:grid;gap:.6em}
+.item{display:grid;grid-template-columns:auto 1fr;gap:.6em;align-items:start}
+.item>i{font-style:normal;width:1.7em;height:1.7em;border-radius:50%;background:var(--alvo);color:#fff;font-weight:600;font-size:.8em;display:grid;place-items:center}
+.item b{display:block;font-size:.9em} .item span{font-size:.8em;color:var(--muted)}
+/* maquete */
+.mock{background:var(--bg);border:1px solid var(--line);border-radius:.8em;padding:1em;display:grid;gap:.55em;max-width:21em;margin:0 auto;width:100%;font-size:.85em}
+.mock .flag{font-size:.85em;font-weight:600;padding:.35em .6em;border-radius:.35em;background:var(--warm-soft);color:var(--warm)}
+.mock .plans{display:grid;gap:.35em}
+.mock label.plan{display:flex;gap:.5em;align-items:center;border:1px solid var(--line);border-radius:.45em;padding:.4em .6em;background:var(--surface)}
+.mock .acts{display:grid;gap:.4em}
+.mock .yes,.mock .no{border-radius:.45em;padding:.5em .8em;border:1px solid var(--line);background:var(--surface);font-weight:500}
+.mock.vis .yes{background:var(--accent);color:var(--accent-fg);border-color:var(--accent);font-size:1.15em;padding:.75em;font-weight:600}
+.mock.vis .no{border:0;background:none;font-size:.75em;color:var(--muted);padding:.1em;font-weight:400}
+.mock .out{font-size:.8em;color:var(--muted);min-height:1.3em}
+.toggles{display:grid;gap:.28em}
+.tg{display:grid;grid-template-columns:auto 1fr;gap:.55em;align-items:start;border:1px solid var(--line);border-radius:.45em;padding:.3em .6em;background:var(--surface);font-size:.7em}
+.tg input{width:1.1em;height:1.1em;margin-top:.2em;accent-color:var(--accent)}
+.tg div>span{display:block;font-size:.9em;color:var(--muted)}
+.tg div>span.tag{display:inline-block;font-size:.72em;color:var(--warm)}
+.pred{display:grid;gap:.7em}
+.pred label{display:grid;gap:.2em;font-size:.9em}
+.pred input[type=range]{width:100%;accent-color:var(--accent)}
+.rangebar{position:relative;height:1.2em;background:var(--sunk);border-radius:.25em}
+.rangebar i{position:absolute;top:0;bottom:0;border-radius:.25em;background:var(--accent)}
+.scale{display:flex;justify-content:space-between;font-size:.62em;color:var(--muted);font-variant-numeric:tabular-nums}
+.tl{display:grid;grid-template-columns:repeat(4,1fr);gap:.7em}
+.tl .card b.y{font-family:var(--display);font-size:1.6em;color:var(--accent)}
+.rule{display:grid;grid-template-columns:1fr auto 1fr;gap:.5em;align-items:stretch;font-size:.85em}
+.rule>div{border-radius:.45em;padding:.5em .8em;display:grid;align-content:center}
+.rule>div:first-child{background:var(--inv);color:var(--inv-fg);font-weight:600}
+.rule>div:last-child{background:var(--surface);border:1px solid var(--line)}
+.rule>i{align-self:center;color:var(--accent);font-style:normal;font-weight:600}
+.refs{columns:2;column-gap:2em;font-size:.56em;overflow:auto;min-height:0}
+.refs p{margin:0 0 .5em;break-inside:avoid}
+/* barra */
+.bar-nav{display:flex;align-items:center;gap:.5em;border-top:1px solid var(--line);background:var(--bg);font-size:max(12px,.62em);
+  padding:.4em max(16px,env(safe-area-inset-right,0px)) max(.4em,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.bar-nav button{border:1px solid var(--line);background:var(--surface);border-radius:.45em;padding:.3em .7em;min-height:2.2em}
+.bar-nav .ttl{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}
+.bar-nav .cnt{font-variant-numeric:tabular-nums;color:var(--muted)}
+.prog{position:absolute;left:0;top:0;height:3px;background:var(--accent);transition:width .2s;z-index:3}
+.idx{position:fixed;inset:0;z-index:9;background:var(--bg);overflow:auto;padding:1.5em max(16px,env(safe-area-inset-left,0px));display:none;font-size:max(13px,.7em)}
+.idx.open{display:block}
+.idx ol{columns:2;column-gap:2em;max-width:60em;margin:1em auto;padding-left:2em}
+.idx li{break-inside:avoid;padding:.15em 0}
+.idx li button{border:0;background:none;text-align:left;padding:.2em .3em;border-radius:.3em}
+.idx li button:hover{background:var(--accent-soft)}
+.idx li.cur button{color:var(--accent);font-weight:600}
+@media (max-width:760px){
+  .sl{padding:1.2em 16px 1em} .bench,.bench.eq,.c2,.c3,.c4,.tl{grid-template-columns:1fr}
+  .refs,.idx ol{columns:1} h1{font-size:2.2em} .ask h2{font-size:1.8em}
+  .bar-nav .ttl{display:none} .bar-nav .cnt{flex:1}
+}
+
+/* ---- versão 2 ---- */
+.map{display:grid;grid-template-columns:repeat(3,1fr);gap:.5em}
+.map button{text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:.5em;padding:.5em .75em;display:grid;gap:.15em;align-content:start}
+.map button:hover{border-color:var(--accent)}
+.map small{font-size:.6em;font-weight:600;letter-spacing:.08em;color:var(--accent);text-transform:uppercase}
+.map b{font-family:var(--display);font-size:1em;font-weight:600;line-height:1.15}
+.map span{font-size:.78em} .map em{font-style:normal;font-size:.7em;color:var(--muted)}
+.spot{position:absolute;top:50%;left:50%;width:6.4em;height:6.4em;border-radius:50%;transform:translate(-50%,-50%);background:var(--accent);opacity:.22;transition:left .45s ease;pointer-events:none}
+.ctl{display:grid;gap:.45em}
+.ctl>div{display:flex;flex-wrap:wrap;align-items:center;gap:.5em;font-size:.85em}
+.meter{display:grid;gap:.5em}
+.meter .m{display:grid;gap:.15em;font-size:.8em}
+.meter .m b{font-variant-numeric:tabular-nums}
+.meter .track{background:var(--sunk);border-radius:.25em;height:1.1em;position:relative;overflow:hidden}
+.meter .fill{position:absolute;inset:0 auto 0 0;background:var(--warm);border-radius:.25em;transition:width .4s ease,background .4s}
+.meter .ok .fill{background:var(--accent)}
+.phone{width:17em;margin:0 auto;border:.35em solid var(--fg);border-radius:1.6em;background:var(--bg);padding:.7em .7em .9em;display:grid;gap:.4em;font-size:.74em;position:relative;min-height:19.5em;align-content:start}
+.phone .top{display:flex;justify-content:space-between;align-items:center;font-weight:600}
+.phone .cta{border:0;border-radius:.4em;background:var(--accent);color:var(--accent-fg);font-weight:600;transition:all .35s ease}
+.phone .cta.small{font-size:.55em;padding:.25em .5em}
+.phone .cta.bigb{font-size:1.05em;padding:.8em;width:100%}
+.phone .menu{display:grid;grid-template-columns:1fr 1fr;gap:.25em}
+.phone .menu span{border:1px solid var(--line);border-radius:.3em;background:var(--surface);padding:.25em .4em;font-size:.68em}
+.phone .menu.g{grid-template-columns:1fr 1fr}
+.phone .menu.g span{font-size:.9em;padding:.7em .5em;font-weight:500}
+.phone .ntc{border:1px solid var(--line);border-radius:.3em;background:var(--surface);padding:.25em .4em;font-size:.68em;transition:all .35s}
+.phone .ntc.hot{background:var(--alvo);border-color:var(--alvo);color:#fff;font-size:.82em;font-weight:600;padding:.5em .6em}
+.phone .thumb{position:absolute;bottom:-.9em;left:50%;transform:translateX(-50%);font-size:.65em;color:var(--muted);background:var(--bg);padding:0 .4em}
+.phone .foot{margin-top:auto}
+.field{position:relative;background:var(--sunk);border-radius:.4em;height:14em;overflow:hidden}
+.field .half{position:absolute;inset:0 50% 0 0;background:var(--fg);opacity:0;transition:opacity .4s}
+.field.neg .half{opacity:.16}
+.field .anchor{position:absolute;left:.3em;top:.4em;bottom:.4em;width:.35em;border-radius:.2em;background:var(--alvo);opacity:0;transition:opacity .4s}
+.field.trn .anchor{opacity:1}
+.field span{position:absolute;transform:translate(-50%,-50%);font-size:1.15em;line-height:1;color:var(--muted)}
+.field span.t{color:var(--fg);font-weight:600}
+.field span.t.ok::after{content:"";position:absolute;inset:-.28em;border:.12em solid var(--accent);border-radius:50%}
+.talk{display:grid;gap:.3em;min-height:10em;align-content:start}
+.talk p{font-size:.8em;padding:.3em .7em;border-radius:.5em;background:var(--sunk);max-width:90%}
+.talk p.pa{justify-self:end;background:var(--accent-soft)}
+.talk p.bad{background:var(--warm-soft);color:var(--warm);font-weight:600}
+.talk p.good{background:var(--accent);color:var(--accent-fg);font-weight:600}
+.talk p.sep{background:none;font-size:.65em;font-weight:600;letter-spacing:.08em;color:var(--muted);text-transform:uppercase;padding:.2em 0;max-width:none}
+.lineup{display:flex;justify-content:center;gap:.6em;align-items:end;background:var(--sunk);border-radius:.4em;padding:.8em .5em .5em;min-height:7.5em}
+.lineup svg{width:3em;height:auto;display:block}
+.lineup div{display:grid;justify-items:center;font-size:.7em;color:var(--muted)}
+.proc{display:grid;gap:.3em}
+.proc label{display:grid;grid-template-columns:auto 3.6em 1fr;gap:.55em;align-items:center;border:1px solid var(--line);border-left:.35em solid var(--warm);border-radius:.4em;padding:.32em .6em;background:var(--surface);font-size:.76em}
+.proc label.on{border-left-color:var(--accent)}
+.proc input{width:1.1em;height:1.1em;accent-color:var(--accent)}
+.proc small{font-weight:600;color:var(--muted);font-size:.85em}
+.chart{background:var(--surface);border:1px solid var(--line);border-radius:.5em;padding:.6em}
+.chart svg{display:block;width:100%;height:auto;max-height:33vh}
+.chart text{font-family:var(--body);fill:var(--muted);font-size:11px}
+.chart text.v{fill:var(--fg);font-weight:600}
+.chart text.w{fill:var(--warm);font-weight:600}
+.cem{display:flex;gap:1.2em;align-items:center;flex-wrap:wrap}
+.cem .g{display:grid;grid-template-columns:repeat(10,1fr);gap:.22em;width:11em}
+.cem .g i{aspect-ratio:1;border-radius:50%;background:var(--sunk)}
+.cem ul{list-style:none;margin:0;padding:0;font-size:.74em;display:grid;gap:.25em}
+.cem li i{display:inline-block;width:.8em;height:.8em;border-radius:50%;margin-right:.4em}
+.legend{display:flex;gap:1em;flex-wrap:wrap;font-size:.75em}
+.legend i{display:inline-block;width:.8em;height:.8em;border-radius:.15em;margin-right:.35em;vertical-align:-.05em}
+.tally{font-size:.85em;font-variant-numeric:tabular-nums}
+@media (max-width:760px){.map{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.spot,.meter .fill,.phone *{transition:none!important}}
+
+/* ---- capa com QR e celular ---- */
+.capa{align-self:center;display:grid;grid-template-columns:1fr auto;gap:2em;align-items:center}
+.qr{display:grid;gap:.3em;justify-items:center;text-align:center;background:#fff;color:#172220;border-radius:.6em;padding:.7em;text-decoration:none;width:11em}
+.qr svg{width:100%;height:auto;display:block}
+.qr span{font-weight:600;font-size:.8em}
+.qr small{font-size:.5em;color:#566664;overflow-wrap:anywhere}
+@media (max-width:760px){
+  .deck{font-size:15px}
+  .capa{grid-template-columns:1fr} .qr{display:none}
+  .refs li,.refs a,.src{overflow-wrap:anywhere}
+  svg{max-width:100%}
+}
+@media (pointer:coarse),(max-width:760px){
+  button{min-height:40px}
+  .bar-nav button{min-width:44px;min-height:44px}
+  input[type=range]{min-height:36px;width:100%}
+  input[type=checkbox],input[type=radio]{width:20px;height:20px}
+}
+</style>
+
+</head>
+<body>
+<div class="deck">
+<div class="prog" id="prog"></div>
+<main id="slides">
+
+<section class="sl inv" data-t="Capa">
+  <div class="capa"><div class="center">
+    <span class="eyebrow">Última aula · Processos Psicológicos Básicos · Unidade 4 · 2026.2</span>
+    <h1>Para onde vão os processos básicos</h1>
+    <p>Campos de investigação e campos de atuação</p>
+    <span class="note" style="color:var(--inv-muted)">Prof. Dr. Gabriel Fortes · Instituto de Psicologia, UFAL · seta para a direita avança</span>
+  </div><a class="qr" href="https://gabrielfortes-xdglab.github.io/processos-cognitivos/aula-final/" target="_blank" rel="noopener"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 41 41" class="segno"><path class="qrline" stroke="#000" d="M2 2.5h7m2 0h2m1 0h1m1 0h1m1 0h1m4 0h1m1 0h1m2 0h1m1 0h1m1 0h7m-37 1h1m5 0h1m2 0h1m1 0h1m1 0h1m1 0h2m3 0h1m1 0h1m2 0h4m1 0h1m5 0h1m-37 1h1m1 0h3m1 0h1m1 0h4m3 0h2m4 0h2m1 0h1m3 0h1m1 0h1m1 0h3m1 0h1m-37 1h1m1 0h3m1 0h1m1 0h2m1 0h1m1 0h2m1 0h2m2 0h1m1 0h5m3 0h1m1 0h3m1 0h1m-37 1h1m1 0h3m1 0h1m1 0h5m2 0h6m2 0h1m4 0h1m1 0h1m1 0h3m1 0h1m-37 1h1m5 0h1m1 0h2m7 0h1m4 0h1m1 0h2m1 0h1m2 0h1m5 0h1m-37 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-29 1h2m2 0h1m1 0h5m2 0h1m4 0h3m-29 1h1m1 0h5m2 0h2m1 0h2m2 0h1m2 0h1m2 0h1m1 0h2m4 0h5m-33 1h3m2 0h3m2 0h2m1 0h1m2 0h1m1 0h1m2 0h1m1 0h1m2 0h1m2 0h1m1 0h1m1 0h1m-36 1h1m2 0h1m1 0h2m1 0h2m1 0h1m2 0h6m1 0h2m1 0h4m1 0h4m1 0h3m-36 1h1m5 0h1m2 0h2m1 0h1m1 0h1m2 0h4m1 0h1m2 0h1m1 0h2m1 0h2m3 0h1m-36 1h2m2 0h3m1 0h2m2 0h3m1 0h3m2 0h1m1 0h4m1 0h2m1 0h1m1 0h3m-37 1h1m1 0h1m1 0h2m2 0h2m4 0h1m1 0h1m1 0h4m1 0h1m1 0h2m1 0h1m2 0h1m3 0h1m-35 1h1m1 0h5m3 0h3m1 0h1m2 0h1m2 0h1m2 0h10m1 0h2m-37 1h1m1 0h1m6 0h1m2 0h3m5 0h3m1 0h1m1 0h4m1 0h2m2 0h2m-36 1h1m1 0h1m1 0h2m8 0h1m2 0h1m1 0h1m1 0h9m1 0h1m1 0h3m-37 1h1m4 0h1m1 0h1m1 0h4m1 0h4m3 0h1m1 0h1m4 0h1m2 0h1m1 0h1m1 0h1m-35 1h2m1 0h1m1 0h3m1 0h4m3 0h1m2 0h2m3 0h1m1 0h2m1 0h3m1 0h3m-37 1h1m4 0h1m2 0h2m2 0h2m2 0h1m1 0h1m2 0h2m4 0h1m1 0h2m5 0h1m-37 1h2m2 0h1m1 0h1m4 0h1m4 0h2m2 0h1m1 0h2m1 0h2m2 0h2m1 0h3m-34 1h1m9 0h1m4 0h5m2 0h1m2 0h1m1 0h1m4 0h1m-32 1h2m1 0h2m2 0h4m2 0h1m1 0h1m2 0h3m4 0h3m1 0h3m1 0h2m-35 1h1m4 0h1m1 0h1m2 0h1m1 0h2m1 0h2m2 0h1m4 0h2m3 0h2m2 0h1m-36 1h1m1 0h1m1 0h3m1 0h1m1 0h1m3 0h3m2 0h1m3 0h4m2 0h2m1 0h1m1 0h1m1 0h1m-37 1h1m1 0h1m2 0h1m1 0h2m3 0h1m2 0h1m1 0h2m1 0h2m1 0h2m1 0h1m1 0h1m2 0h1m2 0h1m-35 1h1m2 0h5m1 0h1m3 0h4m1 0h2m6 0h2m2 0h2m2 0h3m-37 1h1m2 0h3m3 0h1m2 0h1m1 0h2m3 0h3m2 0h1m2 0h2m2 0h2m2 0h1m-36 1h1m1 0h1m1 0h1m1 0h2m2 0h3m2 0h3m1 0h1m4 0h9m1 0h3m-29 1h1m1 0h1m5 0h1m1 0h3m2 0h2m2 0h2m3 0h2m-34 1h7m2 0h2m1 0h5m1 0h1m1 0h1m1 0h1m3 0h1m1 0h1m1 0h1m1 0h1m1 0h3m-37 1h1m5 0h1m1 0h2m1 0h2m1 0h1m1 0h1m2 0h6m1 0h1m1 0h1m3 0h2m1 0h1m-36 1h1m1 0h3m1 0h1m1 0h1m1 0h3m1 0h1m3 0h1m2 0h1m2 0h9m1 0h2m-36 1h1m1 0h3m1 0h1m1 0h1m3 0h6m5 0h1m3 0h4m1 0h2m2 0h1m-37 1h1m1 0h3m1 0h1m1 0h1m3 0h3m2 0h1m4 0h1m1 0h1m1 0h2m1 0h1m4 0h3m-37 1h1m5 0h1m3 0h1m1 0h2m2 0h1m4 0h1m4 0h1m1 0h1m3 0h2m2 0h1m-37 1h7m1 0h1m1 0h5m2 0h2m3 0h2m1 0h2m2 0h2m1 0h5"/></svg><span>Acompanhe no celular</span><small>gabrielfortes-xdglab.github.io/<wbr>processos-cognitivos/aula-final</small></a></div>
+</section>
+
+<section class="sl" data-t="Abertura: duas perguntas">
+  <header><span class="eyebrow">Abertura</span><h2>Duas perguntas antes de começar</h2></header>
+  <div class="bd"><div class="bench eq">
+    <div class="stage"><h3>1. Qual foi o seu processo favorito do semestre?</h3><div class="votes" id="v1"></div></div>
+    <div class="stage"><h3>2. Você se vê continuando a estudar cognição?</h3><div class="votes" id="v2"></div>
+      <div><button class="btn" id="v-reset">Zerar contagem</button></div></div>
+  </div></div>
+  <p class="src">Clique no nome para somar um voto da turma; o sinal de menos corrige.</p>
+</section>
+
+
+<section class="sl" data-t="Mapa: onde trabalha quem estuda cognição">
+  <header><span class="eyebrow">A ideia da aula</span><h2>Quem estuda cognição faz coisas diferentes, todas úteis à sociedade</h2></header>
+  <div class="bd">
+    <div class="map" id="map"></div>
+  </div>
+  <p class="src">Clique em um campo para ir direto a ele. A aula passa pelos seis.</p>
+</section>
+
+<section class="sl inv" data-t="Parte 1: campos de investigação">
+  <div class="center"><span class="eyebrow">Parte 1</span><h1>Campos de investigação</h1><p>Ciência de base, ciência aplicada e as perguntas que a filosofia faz às duas</p></div>
+</section>
+
+<section class="sl" data-t="O quadrante de Pasteur">
+  <header><span class="eyebrow">Base e aplicada</span><h2>O quadrante de Pasteur</h2></header>
+  <div class="bd"><div class="bench">
+    <div class="quad">
+      <span></span><span class="ax">Considera o uso? Não</span><span class="ax">Considera o uso? Sim</span>
+      <span class="ax v">Busca entender? Sim</span>
+      <div class="q" id="q-bohr"><b>Básica pura</b><span>Bohr</span></div>
+      <div class="q" id="q-pasteur"><b>Básica inspirada pelo uso</b><span>Pasteur</span></div>
+      <span class="ax v">Busca entender? Não</span>
+      <div class="q vazio" id="q-vazio"></div>
+      <div class="q" id="q-edison"><b>Aplicada pura</b><span>Edison</span></div>
+    </div>
+    <div class="read">
+      <p>Dois eixos independentes no lugar de uma linha que vai da ciência “básica” à “aplicada”.</p>
+      <h3>Onde a turma coloca cada estudo?</h3>
+      <div class="pick" id="q-pick"></div>
+      <p class="note" id="q-txt">Peça o palpite da turma e clique no estudo para ver uma leitura possível.</p>
+    </div>
+  </div></div>
+  <p class="src">Stokes (1997), Pasteur’s Quadrant. A posição de cada estudo no quadrante é leitura didática desta aula.</p>
+</section>
+
+<section class="sl" data-t="Pesquisa básica: neurociência da atenção (vídeo)">
+  <header><span class="eyebrow">Pesquisa básica</span><h2>O que o cérebro faz quando prestamos atenção?</h2></header>
+  <div class="bd mid">
+    <p class="lede">Para assistir com uma pergunta em mente: prestar atenção é só destacar o que interessa, ou também é filtrar o resto?</p>
+    <a class="vid" href="https://youtu.be/qKJv4S5peJQ" target="_blank" rel="noopener"><i></i><span><b>What happens in your brain when you pay attention?</b><span>Mehdi Ordikhani-Seyedlar · TED · 6:32 · legenda em português</span><u>youtu.be/qKJv4S5peJQ</u></span></a>
+    <p class="note">O vídeo abre em outra aba. Depois dele, a turma vê a tarefa clássica do laboratório em câmera lenta.</p>
+  </div>
+  <p class="src">Palestra TED publicada em 2017. Título, canal, duração e legendas conferidos em 26/11/2026.</p>
+</section>
+
+
+<section class="sl" id="sec-lab" data-t="No laboratório: a pista de Posner">
+  <header><span class="eyebrow">Campo 1 · laboratório</span><h2>A atenção chega antes dos olhos</h2></header>
+  <div class="bd"><div class="bench">
+    <div class="stage">
+      <div class="arena" id="ps-arena" style="height:9em">
+        <div class="ps" style="cursor:default"><div class="ps-box" id="ps-l"></div><div class="ps-fix">+</div><div class="ps-box" id="ps-r"></div></div>
+        <div class="spot" id="ps-spot"></div>
+      </div>
+      <div class="ctl">
+        <div><span>A caixa que pisca (pista):</span><div class="seg" id="ps-cue" role="group" aria-label="Lado da pista"></div></div>
+        <div><span>Onde o ponto aparece (alvo):</span><div class="seg" id="ps-tgt" role="group" aria-label="Lado do alvo"></div></div>
+        <div><button class="btn primary" id="ps-run">Rodar em câmera lenta</button><span class="progress" id="ps-prog">O círculo claro representa o foco da atenção. Os olhos ficam no +.</span></div>
+      </div>
+    </div>
+    <div class="read">
+      <h3>Tempo até detectar o ponto</h3>
+      <div class="meter" id="ps-meter">
+        <div class="m ok"><span>Pista válida: o ponto surge onde a atenção já está</span><div class="track"><div class="fill" id="ps-mv" style="width:0"></div></div></div>
+        <div class="m"><span>Pista inválida: a atenção precisa atravessar a tela</span><div class="track"><div class="fill" id="ps-mi" style="width:0"></div></div></div>
+      </div>
+      <p class="note" data-step>Com uma tarefa tão simples, o laboratório mede algo invisível: o deslocamento da atenção sem mover os olhos. É esse tipo de medida que os outros campos usam.</p>
+    </div>
+  </div></div>
+  <p class="src">Paradigma de Posner (1980), Quarterly Journal of Experimental Psychology, 32(1), 3-25. Animação esquemática em câmera lenta: as barras mostram a direção do efeito, sem valores.</p>
+</section>
+
+<section class="sl" data-t="Três redes de atenção">
+  <header><span class="eyebrow">Pesquisa básica</span><h2>Do tempo de reação às redes do cérebro</h2></header>
+  <div class="bd">
+    <p class="lede">A mesma lógica de tarefas simples permitiu separar três funções da atenção e associá-las a redes distintas.</p>
+    <div class="cards c3">
+      <div class="card" data-step><small>REDE 1</small><b class="k">Alerta</b><span>Ficar pronto para o que vem.</span><span class="note">Tronco encefálico (locus coeruleus), com regiões frontais e parietais.</span></div>
+      <div class="card soft" data-step><small>REDE 2</small><b class="k">Orientação</b><span>Selecionar onde e o quê. É o que a tarefa das caixas mede.</span><span class="note">Regiões parietais e campos oculares frontais.</span></div>
+      <div class="card" data-step><small>REDE 3</small><b class="k">Controle executivo</b><span>Resolver o conflito entre respostas, como no Stroop.</span><span class="note">Cíngulo anterior e córtex pré-frontal.</span></div>
+    </div>
+    <p class="note" data-step>Ninguém fez essa pesquisa pensando em um aplicativo ou em uma lei. É ela que sustenta o que vem a seguir.</p>
+  </div>
+  <p class="src">Posner &amp; Petersen (1990), Annual Review of Neuroscience, 13, 25-42; Petersen &amp; Posner (2012), Annual Review of Neuroscience, 35, 73-89. Resumo simplificado.</p>
+</section>
+
+
+<section class="sl" data-t="Do laboratório à estrada">
+  <header><span class="eyebrow">Campo 1 · do laboratório ao mundo</span><h2>Do laboratório à estrada</h2></header>
+  <div class="bd"><div class="bench">
+    <div class="stage">
+      <h3>Motorista em simulador: o que ele está fazendo?</h3>
+      <div class="seg" id="st-seg" role="group" aria-label="Condição do motorista"></div>
+      <div class="meter"><div class="m" id="st-m"><span>Sinais de trânsito que passam sem ser notados</span><div class="track" style="height:1.8em"><div class="fill" id="st-fill" style="width:0"></div></div></div></div>
+      <div class="big" id="st-big" style="font-size:3em"></div>
+      <p id="st-txt"></p>
+    </div>
+    <div class="read">
+      <p class="lede">Antes de clicar: o viva-voz resolve?</p>
+      <div class="card strong" data-step><span>A limitação é da atenção: o problema não está nas mãos.</span></div>
+      <div class="card" data-step><small>UTILIDADE</small><span>Pesquisa de laboratório que informa regras de trânsito e campanhas de segurança.</span></div>
+    </div>
+  </div></div>
+  <p class="src">Strayer &amp; Johnston (2001), Psychological Science, 12(6), 462-466. A barra mostra a razão relatada (o dobro), sem os valores absolutos.</p>
+</section>
+
+<section class="sl" data-t="Neurofilosofia">
+  <header><span class="eyebrow">Filosofia</span><h2>Neurofilosofia</h2></header>
+  <div class="bd"><div class="bench">
+    <div class="cards">
+      <div class="card" data-step><b class="k">O que é perceber?</b><span>Receber o mundo ou construir uma hipótese sobre ele?</span></div>
+      <div class="card" data-step><b class="k">O que é lembrar?</b><span>Recuperar um registro ou reconstruir o passado?</span></div>
+      <div class="card" data-step><b class="k">O que é decidir?</b><span>Quem escolhe quando a escolha é rápida e automática?</span></div>
+    </div>
+    <div class="read">
+      <div class="card strong"><small>PATRICIA CHURCHLAND, 1986</small><span style="font-size:1em">Filosofia da mente e neurociência precisam uma da outra.</span></div>
+      <a class="vid" href="https://youtu.be/b0EN_e3Y-bk" target="_blank" rel="noopener"><i></i><span><b>What is neurophilosophy?</b><span>Patricia Churchland · 1:52 · em inglês</span><u>youtu.be/b0EN_e3Y-bk</u></span></a>
+    </div>
+  </div></div>
+  <p class="src">Churchland (1986), Neurophilosophy. A frase resume o argumento do livro; não é citação.</p>
+</section>
+
+<section class="sl" data-t="O achado se repete? Vale para quem?">
+  <header><span class="eyebrow">Filosofia da ciência · dados</span><h2>Perguntas que a área faz a si mesma</h2></header>
+  <div class="bd"><div class="bench eq">
+    <div class="stage">
+      <h3>O achado se repete? 100 estudos refeitos</h3>
+      <div class="seg" id="rp-seg" role="group" aria-label="Originais ou replicações"></div>
+      <div class="dots" id="rp-dots" aria-hidden="true"></div>
+      <p class="note" id="rp-txt"></p>
+    </div>
+    <div class="read">
+      <div class="stage" data-step><h3>Vale para quem?</h3><div class="bars" id="wd-bars"></div>
+        <p class="note">Quase todas as amostras vêm de países onde vive uma pequena parte da população mundial.</p></div>
+      <div class="card" data-step><b class="k">A imagem mostra o processo?</b><span>Uma região ativa não prova que um processo ocorreu: a mesma região participa de vários.</span></div>
+    </div>
+  </div></div>
+  <p class="src">Open Science Collaboration (2015), Science, 349(6251); Henrich, Heine &amp; Norenzayan (2010), com dados de Arnett (2008); Poldrack (2006), Trends in Cognitive Sciences, 10(2), 59-63.</p>
+</section>
+
+<section class="sl inv" data-t="Parte 2: campos de atuação">
+  <div class="center"><span class="eyebrow">Parte 2</span><h1>Campos de atuação</h1><p>Produtos digitais, hospital e clínica, sistema de justiça, governo, dados e decisão</p></div>
+</section>
+
+
+<section class="sl" id="sec-ux" data-t="Interfaces: redesenhe a tela">
+  <header><span class="eyebrow">Campo 2 · produtos digitais</span><h2>Redesenhe a tela com três achados</h2></header>
+  <div class="bd"><div class="bench eq">
+    <div class="stage">
+      <div class="phone" id="ux-phone"></div>
+    </div>
+    <div class="read">
+      <div class="toggles" id="ux-tg"></div>
+      <div class="meter" id="ux-meter"></div>
+      <p class="note" id="ux-txt"></p>
+    </div>
+  </div></div>
+  <p class="src">Hick (1952); Hyman (1953); Fitts (1954); Treisman &amp; Gelade (1980). Aplicativo fictício; as medidas do botão são ilustrativas e os índices saem das fórmulas dos artigos.</p>
+</section>
+
+<section class="sl" data-t="Exemplos: YouTube, Netflix, Instagram">
+  <header><span class="eyebrow">Campo 2 · produtos digitais · exemplos</span><h2 id="sh-title"></h2></header>
+  <div class="bd"><div class="bench">
+    <div><div class="seg" id="sh-seg" role="group" aria-label="Exemplo" style="margin-bottom:.5em"></div>
+      <div class="shot" id="sh-shot"></div></div>
+    <div class="read"><div class="items" id="sh-items"></div></div>
+  </div></div>
+  <p class="src" id="sh-src"></p>
+</section>
+
+<section class="sl" data-t="Manipulação: a mesma oferta, com e sem empurrão">
+  <header><span class="eyebrow">Campo 2 · o mesmo saber usado contra o usuário</span><h2>A mesma oferta, com e sem empurrão</h2></header>
+  <div class="bd"><div class="bench eq">
+    <div class="stage">
+      <div class="mock" id="mk">
+        <div class="flag" id="mk-timer" hidden>Oferta termina em <span id="mk-clock">05:00</span></div>
+        <h3>Curso de leitura rápida</h3>
+        <p class="note">Acesso por 12 meses. Exemplo inventado para a aula.</p>
+        <div class="flag" id="mk-stock" hidden>Só restam 2 vagas com este preço</div>
+        <div class="flag" id="mk-social" hidden>37 pessoas se inscreveram na última hora</div>
+        <div class="plans">
+          <label class="plan"><input type="radio" name="mk-plan" id="mk-basic" checked> Básico · R$ 49</label>
+          <label class="plan"><input type="radio" name="mk-plan" id="mk-prem"> Completo com mentoria · R$ 129</label>
+        </div>
+        <div class="acts"><button class="yes" id="mk-yes">Quero me inscrever</button><button class="no" id="mk-no">Agora não</button></div>
+        <div class="out" id="mk-out" aria-live="polite"></div>
+      </div>
+    </div>
+    <div class="read"><div class="toggles" id="mk-tg"></div><p id="mk-count" class="note"></p></div>
+  </div></div>
+  <p class="src">Práticas e contagens: Mathur et al. (2019), Proc. ACM Hum.-Comput. Interact., 3(CSCW), art. 81 (1.818 ocorrências em cerca de 11 mil sites de compras em inglês). A ligação com cada processo básico é leitura didática.</p>
+</section>
+
+<section class="sl" id="sec-reab" data-t="Reabilitação: o que a evidência sustenta">
+  <header><span class="eyebrow">Campo 3 · hospital e clínica</span><h2>O que a evidência sustenta</h2></header>
+  <div class="bd">
+    <p class="lede">Depois de um AVC ou de um traumatismo craniano, a pessoa pode perder atenção, memória ou linguagem. O trabalho é ajudá-la a recuperar ou a compensar. Estas intervenções têm o grau mais alto de recomendação:</p>
+    <div class="cards c3">
+      <div class="card" data-step><small>ATENÇÃO</small><span>Treino de atenção</span></div>
+      <div class="card" data-step><small>PERCEPÇÃO</small><span>Varredura visual na negligência</span></div>
+      <div class="card" data-step><small>MEMÓRIA</small><span>Estratégias compensatórias</span></div>
+      <div class="card" data-step><small>LINGUAGEM</small><span>Intervenção após AVC esquerdo</span></div>
+      <div class="card" data-step><small>FUNÇÕES EXECUTIVAS</small><span>Estratégias metacognitivas</span></div>
+      <div class="card" data-step><small>COGNIÇÃO SOCIAL</small><span>Treino de comunicação social</span></div>
+    </div>
+    <div class="card strong" data-step><span>Cada cartão é um processo estudado neste semestre. Os dois slides seguintes mostram como dois deles funcionam.</span></div>
+  </div>
+  <p class="src">Cicerone et al. (2019), Archives of Physical Medicine and Rehabilitation, 100(8), 1515-1533 (121 estudos de 2009 a 2014); Baddeley &amp; Wilson (1994).</p>
+</section>
+
+
+<section class="sl" data-t="Reabilitação: negligência e treino de varredura">
+  <header><span class="eyebrow">Campo 3 · hospital e clínica</span><h2>Quando metade do mundo some</h2></header>
+  <div class="bd"><div class="bench">
+    <div class="stage">
+      <p class="note">Tarefa: marcar todas as estrelas da folha.</p>
+      <div class="field" id="ng-field"><div class="half"></div><div class="anchor"></div></div>
+      <div class="seg" id="ng-seg" role="group" aria-label="Situação"></div>
+    </div>
+    <div class="read">
+      <div class="big" id="ng-big" style="font-size:2.6em"></div>
+      <p id="ng-txt"></p>
+      <div class="card" data-step><small>UTILIDADE</small><span>Voltar a ler, a se vestir e a comer o que está no lado esquerdo do prato.</span></div>
+    </div>
+  </div></div>
+  <p class="src">Treino de varredura visual para negligência: padrão de prática em Cicerone et al. (2019). Ilustração esquemática; não são dados de pacientes.</p>
+</section>
+
+
+<section class="sl" data-t="Reabilitação: aprendizagem sem erro">
+  <header><span class="eyebrow">Campo 3 · hospital e clínica</span><h2>Para quem tem amnésia, errar atrapalha</h2></header>
+  <div class="bd"><div class="bench">
+    <div class="stage">
+      <div class="seg" id="er-seg" role="group" aria-label="Método de ensino"></div>
+      <div class="talk" id="er-talk" aria-live="polite"></div>
+      <div><button class="btn primary" id="er-run">Rodar a sessão</button></div>
+    </div>
+    <div class="read">
+      <p class="lede">Antes de rodar: qual método a turma escolheria para ensinar uma palavra nova a um paciente com amnésia?</p>
+      <div class="card strong" data-step><span>Sem a memória que separa o certo do errado, o próprio palpite errado volta depois como se fosse a resposta.</span></div>
+      <div class="card" data-step><small>UTILIDADE</small><span>Ensinar nomes, rotinas e o uso de agenda a quem não consegue formar novas lembranças.</span></div>
+    </div>
+  </div></div>
+  <p class="src">Baddeley &amp; Wilson (1994), Neuropsychologia, 32(1), 53-68. Diálogo inventado para ilustrar a lógica da tarefa; o resultado do estudo é que o método sem erro levou a melhor aprendizagem.</p>
+</section>
+
+<section class="sl" data-t="Reabilitação: treinar não é transferir">
+  <header><span class="eyebrow">Campo 3 · hospital e clínica</span><h2>O limite: treinar não é transferir</h2></header>
+  <div class="bd"><div class="bench">
+    <div class="stage">
+      <h3>“Treino cerebral”: onde se procura o ganho?</h3>
+      <div class="seg" id="tr-seg" role="group" aria-label="Onde se mede o ganho"></div>
+      <div class="rangebar"><i id="tr-bar" style="left:0;width:0;transition:width .35s ease"></i></div>
+      <div class="big" id="tr-big" style="font-size:2.4em"></div>
+      <p id="tr-txt"></p>
+    </div>
+    <div class="read">
+      <div class="card" data-step><small>LUMOSITY, 2016</small><span>Acordo de US$ 2 milhões com a agência de defesa do consumidor dos EUA, por publicidade sem base científica.</span></div>
+    </div>
+  </div></div>
+  <p class="src">Simons et al. (2016), Psychological Science in the Public Interest, 17(3), 103-186; Federal Trade Commission (2016). A barra ilustra a ordem descrita na revisão, sem valor numérico.</p>
+</section>
+
+<section class="sl ask" id="sec-just" data-t="Recuperação: o filme do acidente">
+  <div class="center"><span class="eyebrow">Lembra da aula de memória?</span><h2>Todos viram o mesmo filme de um acidente. O que fez alguns lembrarem de carros mais rápidos?</h2><p>Responda sem consultar o caderno.</p></div>
+</section>
+
+<section class="sl" data-t="Testemunho: troque o verbo da pergunta">
+  <header><span class="eyebrow">Campo 4 · sistema de justiça</span><h2>Troque o verbo da pergunta</h2></header>
+  <div class="bd"><div class="bench">
+    <div class="stage">
+      <p style="font-family:var(--display);font-style:italic">“A que velocidade os carros iam quando se ___?”</p>
+      <div class="seg" id="lp-seg" role="group" aria-label="Verbo da pergunta"></div>
+      <div class="bars" id="lp-bars"></div>
+    </div>
+    <div class="read">
+      <div class="big" id="lp-big"></div>
+      <p class="note" id="lp-txt"></p>
+      <div class="stage" data-step><h3>Uma semana depois: “você viu vidro quebrado?”</h3><div class="bars" id="lp-glass"></div><p class="note">Não havia vidro quebrado no filme.</p></div>
+    </div>
+  </div></div>
+  <p class="src">Loftus &amp; Palmer (1974), Journal of Verbal Learning and Verbal Behavior, 13(5), 585-589. Experimento 1: 45 estudantes. Experimento 2: 150, com 50 por grupo.</p>
+</section>
+
+<section class="sl" data-t="Da pesquisa à norma">
+  <header><span class="eyebrow">Campo 4 · sistema de justiça</span><h2>Da pesquisa à norma</h2></header>
+  <div class="bd">
+    <div class="tl">
+      <div class="card"><b class="y">1974</b><small>PESQUISA</small><span>A pergunta altera a lembrança</span></div>
+      <div class="card" data-step><b class="y">2015</b><small>SÍNTESE</small><span>Relatório coordenado por Lilian Stein para o Ministério da Justiça</span></div>
+      <div class="card" data-step><b class="y">2020</b><small>TRIBUNAL</small><span>STJ: o rito do reconhecimento é obrigatório</span></div>
+      <div class="card soft" data-step><b class="y">2022</b><small>NORMA</small><span>Resolução 484 do CNJ</span></div>
+    </div>
+    <div class="bench eq">
+      <div class="card strong" data-step><div class="big" style="color:var(--inv-fg)">69%</div><span>das 375 exonerações por DNA nos EUA tinham reconhecimento equivocado.</span></div>
+      <a class="vid" href="https://youtu.be/WWvI2XIByBY" target="_blank" rel="noopener"><i></i><span><b>A memória não é uma filmadora</b><span>Lilian Stein · canal DIPSIN · 5:08 · em português</span><u>youtu.be/WWvI2XIByBY</u></span></a>
+    </div>
+  </div>
+  <p class="src">Stein (coord.) (2015); STJ, HC 598.886/SC (2020); CNJ (2022); Innocence Project (1989-2020).</p>
+</section>
+
+
+<section class="sl" data-t="Justiça: o reconhecimento, com e sem as regras">
+  <header><span class="eyebrow">Campo 4 · sistema de justiça</span><h2>O mesmo reconhecimento, com e sem as regras</h2></header>
+  <div class="bd"><div class="bench eq">
+    <div class="stage">
+      <div class="lineup" id="lu-fig"></div>
+      <div class="big" id="lu-big" style="font-size:2.2em"></div>
+      <p class="note" id="lu-txt"></p>
+      <div style="display:flex;gap:.5em;flex-wrap:wrap"><button class="btn" id="lu-off">Sem as regras</button><button class="btn primary" id="lu-on">Com a Resolução 484</button></div>
+    </div>
+    <div class="read">
+      <div class="proc" id="lu-proc"></div>
+      <div class="card strong" data-step><span>O juiz deve atentar à “falibilidade da memória humana” (art. 11).</span></div>
+    </div>
+  </div></div>
+  <p class="src">CNJ, Resolução nº 484, de 19/12/2022 (arts. 2º, 5º a 9º e 11). As cenas sem regra são ilustrações do que cada artigo busca evitar. Sobre o comentário após a escolha: Wells &amp; Bradfield (1998), Journal of Applied Psychology, 83(3), 360-376.</p>
+</section>
+
+<section class="sl" id="sec-gov" data-t="Sunstein e a arquitetura de escolha">
+  <header><span class="eyebrow">Campo 5 · governo</span><h2>Cass Sunstein e a arquitetura de escolha</h2></header>
+  <div class="bd"><div class="bench">
+    <div class="read">
+      <div class="card strong"><small>NUDGE</small><span style="font-family:var(--display);font-style:italic;font-size:1.1em">Um aspecto do desenho da escolha que muda o comportamento de modo previsível, sem proibir opções nem alterar de forma relevante os incentivos econômicos.</span></div>
+      <div class="card" data-step><b>Arquiteto de escolha</b><span>Quem organiza o formulário, a fila, a ordem das opções.</span></div>
+    </div>
+    <div class="read">
+      <div class="card">
+        <span data-step><b>2008</b> · Nudge, com Richard Thaler</span>
+        <span data-step><b>2009-2012</b> · Dirige a revisão da regulação federal dos EUA</span>
+        <span data-step><b>2015</b> · Ordem executiva: agências devem usar ciência comportamental</span>
+      </div>
+      <a class="vid" href="https://youtu.be/xoA8N6nJMRs" target="_blank" rel="noopener"><i></i><span><b>Richard Thaler - Nudge: An Overview</b><span>Universidade de Chicago · 3:04 · em inglês</span><u>youtu.be/xoA8N6nJMRs</u></span></a>
+    </div>
+  </div></div>
+  <p class="src">Thaler &amp; Sunstein (2008), paráfrase da definição; Executive Order 13707 (2015).</p>
+</section>
+
+<section class="sl" data-t="Do processo básico ao instrumento de política">
+  <header><span class="eyebrow">Campo 5 · governo</span><h2>Do processo básico ao instrumento de política</h2></header>
+  <div class="bd">
+    <p class="lede">Antes de cada clique: que instrumento a turma proporia?</p>
+    <div class="rule"><div>A atenção é escassa</div><i>→</i><div data-step>Avisos, destaque, formulário simples</div></div>
+    <div class="rule"><div>Esquecemos e adiamos</div><i>→</i><div data-step>Lembretes e pré-compromisso</div></div>
+    <div class="rule"><div>Ficamos com a opção já marcada</div><i>→</i><div data-step>Regra padrão (default)</div></div>
+    <div class="rule"><div>Seguimos os outros</div><i>→</i><div data-step>Informar o que a maioria faz</div></div>
+    <div class="card soft" data-step><span>O contrário também existe: <b>sludge</b>, o atrito de papelada, filas e formulários.</span></div>
+  </div>
+  <p class="src">Sunstein (2014), Nudging: A Very Short Guide; Sunstein (2020), Sludge Audits.</p>
+</section>
+
+<section class="sl" data-t="Regra padrão: preveja e confira">
+  <header><span class="eyebrow">Campo 5 · governo · preveja e confira</span><h2>De cada 100 pessoas, quantas aceitam ser doadoras de órgãos?</h2></header>
+  <div class="bd"><div class="bench">
+    <div class="stage">
+      <div class="pred">
+        <label for="pd-a">A. É preciso marcar “quero ser doador”: <b><output id="pd-ao">50</output>%</b><input type="range" id="pd-a" min="0" max="100" value="50"></label>
+        <label for="pd-b">B. A opção já vem marcada; quem não quer, desmarca: <b><output id="pd-bo">50</output>%</b><input type="range" id="pd-b" min="0" max="100" value="50"></label>
+        <div><button class="btn primary" id="pd-go">Ver o resultado</button></div>
+      </div>
+      <div id="pd-res" hidden><div class="bars" id="pd-bars"></div></div>
+    </div>
+    <div class="read" id="pd-read" hidden>
+      <h3>Entre países europeus: consentimento efetivo</h3>
+      <div><p class="note">Onde é preciso aderir: de 4,25% a 27,5%</p><div class="rangebar"><i style="left:4.25%;width:23.25%"></i></div></div>
+      <div><p class="note">Onde é preciso recusar: de 85,9% a 99,98%</p><div class="rangebar"><i style="left:85.9%;width:14.08%"></i></div><div class="scale"><span>0</span><span>50</span><span>100%</span></div></div>
+      <h3>Plano de aposentadoria da empresa</h3>
+      <div class="bars" id="pd-ms"></div>
+      <p class="note">Mudar a opção padrão exige atenção e esforço. Sem os dois, ela permanece.</p>
+    </div>
+  </div></div>
+  <p class="src">Johnson &amp; Goldstein (2003), Science, 302(5649), 1338-1339 (experimento online com 161 pessoas e dados de países); Madrian &amp; Shea (2001), Quarterly Journal of Economics, 116(4), 1149-1187.</p>
+</section>
+
+<section class="sl" data-t="Quanto funciona? O debate em aberto">
+  <header><span class="eyebrow">Campo 5 · governo · dados</span><h2>Quanto funciona? O debate em aberto</h2></header>
+  <div class="bd"><div class="bench eq">
+    <div class="stage">
+      <h3>Efeito médio dos nudges, em pontos percentuais</h3>
+      <div class="bars" id="ef-pp"></div>
+      <p class="note">126 ensaios com 23 milhões de pessoas. A publicação seletiva explica cerca de 70% da diferença.</p>
+    </div>
+    <div class="read">
+      <div class="stage" data-step>
+        <h3>Meta-análise de 2022</h3>
+        <div class="seg" id="ef-seg" role="group" aria-label="Correção de viés"></div>
+        <div class="big" id="ef-big" style="font-size:2.6em"></div>
+        <div><div class="rangebar"><i id="ef-bar" style="left:0;width:0;transition:width .35s ease"></i></div><div class="scale"><span>0</span><span>0,2</span><span>0,4</span><span>0,6</span><span>0,8</span></div></div>
+        <p id="ef-txt" class="note"></p>
+      </div>
+      <div class="card" data-step><small>NO BRASIL</small><span>NudgeRio (Prefeitura do Rio) e CINCO (governo federal, 2023).</span></div>
+    </div>
+  </div></div>
+  <p class="src">DellaVigna &amp; Linos (2022), Econometrica, 90(1), 81-116; Mertens et al. (2022), PNAS, 119(1), com correção publicada; Maier et al. (2022), PNAS, 119(31).</p>
+</section>
+
+
+<section class="sl ask" id="sec-dados" data-t="Campo 6: dados e decisão">
+  <div class="center"><span class="eyebrow">Campo 6 · dados e decisão</span><h2>Um gráfico também é um estímulo. Quem decide com ele tem atenção e memória limitadas.</h2><p>Nos próximos slides, os números são reais e não mudam. Muda o que a turma conclui.</p></div>
+</section>
+
+<section class="sl" data-t="Dados: a mesma informação em três formas">
+  <header><span class="eyebrow">Campo 6 · percepção de gráficos</span><h2>Quem são os adolescentes do sistema socioeducativo?</h2></header>
+  <div class="bd"><div class="bench">
+    <div class="stage">
+      <div class="ctl">
+        <div><span>Olhar por:</span><div class="seg" id="ad-dim" role="group" aria-label="Dimensão"></div></div>
+        <div><span>Forma:</span><div class="seg" id="ad-vis" role="group" aria-label="Forma do gráfico"></div></div>
+      </div>
+      <div class="chart" id="ad-chart"></div>
+    </div>
+    <div class="read">
+      <p class="lede" id="ad-ans"></p>
+      <p class="note" id="ad-txt"></p>
+      <div class="card strong" data-step><span>Na pizza, os grupos pequenos somem e fatias parecidas não se distinguem. Em barras, a ordem se lê de relance. “Em cada 100” mostra pessoas.</span></div>
+    </div>
+  </div></div>
+  <p class="src">CNJ, Painel de Inspeções no Socioeducativo (Cniups), 5º bimestre de 2026, consultado em 19/11/2026. Números reais; redesenho didático do professor. Base: 11.573 adolescentes. Sobre comprimento e ângulo: Cleveland &amp; McGill (1984).</p>
+</section>
+
+<section class="sl" data-t="Dados: linha, barras e o eixo">
+  <header><span class="eyebrow">Campo 6 · dados ao longo do tempo</span><h2>A população do socioeducativo está crescendo?</h2></header>
+  <div class="bd"><div class="bench">
+    <div class="stage">
+      <div class="ctl">
+        <div><span>Forma:</span><div class="seg" id="pp-form" role="group" aria-label="Forma do gráfico"></div></div>
+        <div><span>Eixo vertical:</span><div class="seg" id="pp-axis" role="group" aria-label="Eixo vertical"></div></div>
+      </div>
+      <div class="chart" id="pp-chart"></div>
+    </div>
+    <div class="read">
+      <div class="big" style="font-size:2.4em">+18%<small>do 3º bimestre de 2023 ao 5º de 2026</small></div>
+      <p id="pp-txt"></p>
+      <div class="card strong" data-step><span>De 9.776 para 11.573 adolescentes nas quatro versões. A mesma série pode parecer estável ou em disparada, conforme a forma e o eixo.</span></div>
+    </div>
+  </div></div>
+  <p class="src">CNJ, Painel de Inspeções no Socioeducativo (Cniups), 5º bimestre de 2026, consultado em 19/11/2026. Números reais; redesenho didático do professor. População total por bimestre.</p>
+</section>
+
+<section class="sl" data-t="Dados: proporção ou número absoluto?">
+  <header><span class="eyebrow">Campo 6 · comparação</span><h2>Onde o problema é maior: Alagoas ou São Paulo?</h2></header>
+  <div class="bd"><div class="bench">
+    <div class="stage">
+      <div class="ctl">
+        <div><span>Indicador:</span><div class="seg" id="cp-ind" role="group" aria-label="Indicador"></div></div>
+        <div><span>Valor:</span><div class="seg" id="cp-val" role="group" aria-label="Tipo de valor"></div></div>
+      </div>
+      <div class="chart" id="cp-chart"></div>
+    </div>
+    <div class="read">
+      <p class="note">Alagoas: 173 adolescentes em 13 unidades. São Paulo: 4.800 em 91 unidades (41% do país).</p>
+      <p id="cp-txt"></p>
+      <p class="note" id="cp-alert"></p>
+      <div class="card strong" data-step><span>O número absoluto aponta para São Paulo; a proporção, muitas vezes, para Alagoas. Quem decide para onde vai o recurso precisa dos dois, e da base.</span></div>
+    </div>
+  </div></div>
+  <p class="src">CNJ, Painel de Inspeções no Socioeducativo (Cniups), 5º bimestre de 2026, consultado em 19/11/2026. Números reais; redesenho didático do professor. Dados de Alagoas e São Paulo obtidos com o filtro de UF do painel.</p>
+</section>
+
+<section class="sl" data-t="Inferência: queda real ou erro de registro?">
+  <header><span class="eyebrow">Campo 6 · inferência</span><h2>O que aconteceu no 2º bimestre de 2025?</h2></header>
+  <div class="bd"><div class="bench">
+    <div class="stage">
+      <div class="seg" id="un-seg" role="group" aria-label="Tratamento do valor suspeito"></div>
+      <div class="chart" id="un-chart"></div>
+    </div>
+    <div class="read">
+      <p class="lede">Unidades com regimento interno. Antes de trocar a versão: o que a turma conclui?</p>
+      <p id="un-txt"></p>
+      <div class="card strong" data-step><span>Antes de inferir uma causa, perguntar de onde veio o dado. Um gráfico que não avisa convida a explicar o que não aconteceu.</span></div>
+    </div>
+  </div></div>
+  <p class="src">CNJ, Painel de Inspeções no Socioeducativo (Cniups), 5º bimestre de 2026, consultado em 19/11/2026. Números reais; redesenho didático do professor. O painel não informa quantas unidades foram inspecionadas em cada bimestre.</p>
+</section>
+
+<section class="sl" data-t="Inferência: diferença real ou acaso?">
+  <header><span class="eyebrow">Campo 6 · inferência</span><h2>Qual das duas escolas é melhor?</h2></header>
+  <div class="bd"><div class="bench">
+    <div class="stage">
+      <div class="ctl"><div><span>Alunos avaliados em cada escola:</span><div class="seg" id="if-n" role="group" aria-label="Tamanho da amostra"></div></div></div>
+      <div class="chart" id="if-chart"></div>
+      <div style="display:flex;gap:.6em;align-items:center;flex-wrap:wrap"><button class="btn primary" id="if-go">Avaliar outra turma</button><button class="btn" id="if-10">Repetir 20 vezes</button><span class="tally" id="if-tally"></span></div>
+    </div>
+    <div class="read">
+      <div class="big" id="if-big" style="font-size:2em"></div>
+      <p id="if-txt"></p>
+      <div class="card strong" data-step><span>As duas escolas são iguais. A simulação sorteia os alunos de uma mesma população; toda a diferença que apareceu é acaso.</span></div>
+      <div class="card" data-step><span>É o caso de Alagoas no slide anterior: com 9 adolescentes em um indicador, um caso a mais muda bastante o percentual.</span></div>
+    </div>
+  </div></div>
+  <p class="src">Simulação feita na hora: notas sorteadas de uma distribuição normal com média 250 e desvio padrão 50, igual para as duas escolas.</p>
+</section>
+
+<section class="sl" data-t="Minha pesquisa: o gráfico muda a inferência e a decisão">
+  <header><span class="eyebrow">Campo 6 · minha pesquisa</span><h2>O mesmo dado em quatro gráficos</h2></header>
+  <div class="bd"><div class="bench">
+    <div class="stage">
+      <div class="seg" id="ev-seg" role="group" aria-label="Visualização mostrada"></div>
+      <p class="note" id="ev-desc"></p>
+      <div class="cards c2" style="gap:1.2em"><div class="read"><h3>Como explicam a desigualdade</h3><div class="bars" id="ev-at"></div></div>
+      <div class="read"><h3>Que ação propõem</h3><div class="bars" id="ev-ac"></div></div></div>
+    </div>
+    <div class="read">
+      <p class="lede" id="ev-txt"></p>
+      <div class="card strong" data-step><span>Só nomear os grupos, com o gráfico idêntico, fez desaparecer a explicação pelo indivíduo.</span></div>
+      <div class="card" data-step><span>Mais complexidade, menos ação concreta. O mapa foi o preferido (6 de 8 respostas) e o que menos gerou proposta.</span></div>
+    </div>
+  </div></div>
+  <p class="src">Estudo do professor com 25 leitores não especialistas em Maceió, que responderam por escrito a quatro visualizações do mesmo dado do SAEB (5º ano, Língua Portuguesa). Manuscrito em preparação; percentuais sobre 25 participantes (24 no mapa).</p>
+</section>
+
+
+<section class="sl" data-t="Mesma base, seis trabalhos">
+  <header><span class="eyebrow">Para levar</span><h2>Mesma base, seis trabalhos diferentes</h2></header>
+  <div class="bd">
+    <div class="map" id="map2"></div>
+    <div class="card strong" data-step><span>Atenção, memória, linguagem e decisão, estudadas neste semestre, são a matéria-prima de todos eles.</span></div>
+  </div>
+  <p class="src">E a pergunta da abertura volta: você se vê em algum desses lugares?</p>
+</section>
+
+<section class="sl inv" data-t="Obrigado pelo semestre">
+  <div class="center"><h1>Obrigado pelo semestre</h1><p>Prof. Dr. Gabriel Fortes · Processos Psicológicos Básicos · 2026.2</p></div>
+</section>
+
+<section class="sl" data-t="Referências">
+  <header><span class="eyebrow">Referências</span><h2>Referências</h2></header>
+  <div class="refs" id="refs"></div>
+  <p class="src">Vídeos conferidos em 26/11/2026 (título, canal, duração e legendas).</p>
+</section>
+
+</main>
+<nav class="bar-nav" aria-label="Navegação dos slides">
+  <button id="nv-prev" aria-label="Slide anterior">←</button>
+  <span class="cnt" id="nv-cnt"></span>
+  <span class="ttl" id="nv-ttl"></span>
+  <button id="nv-idx">Índice</button>
+  <button id="nv-fs">Tela cheia</button>
+  <button id="nv-next" aria-label="Avançar">→</button>
+</nav>
+</div>
+<div class="idx" id="idx" role="dialog" aria-label="Índice dos slides"><button class="btn" id="idx-x">Fechar</button><ol id="idx-ol"></ol></div>
+
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const fmt=(v,d=0)=>v.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const mean=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:0;
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function seg(el,opts,onPick,start=0){
+  el.innerHTML='';
+  opts.forEach((o,i)=>{const b=document.createElement('button');b.type='button';b.textContent=o;b.setAttribute('aria-pressed',i===start);
+    b.onclick=()=>{[...el.children].forEach(c=>c.setAttribute('aria-pressed',c===b));onPick(i)};el.appendChild(b)});
+  onPick(start);
+}
+function dots(el,n){el.innerHTML='';for(let i=0;i<100;i++){const d=document.createElement('i');if(i<n)d.className='on';el.appendChild(d)}}
+function bars(el,rows,max,d=0,unit=''){
+  el.innerHTML=rows.map(r=>`<div class="bar ${r.c||''}"><span>${r.l}</span><div class="track"><div class="fill" style="width:${Math.max(0,Math.min(100,r.v/max*100))}%"></div></div><span class="v">${fmt(r.v,d)}${unit}</span></div>`).join('');
+}
+
+/* ---------- navegação ---------- */
+const S=[...document.querySelectorAll('.sl')];let cur=0;let busy=null;const leave=[];const enter=[];
+function steps(s){return [...s.querySelectorAll('[data-step]')]}
+function show(i,all){
+  i=Math.max(0,Math.min(S.length-1,i));
+  if(i!==cur)leave.forEach(f=>f());
+  S[cur].classList.remove('on');cur=i;const s=S[cur];s.classList.add('on');s.scrollTop=0;
+  steps(s).forEach(e=>e.classList.toggle('shown',!!all));enter.forEach(f=>f(s));
+  $('nv-cnt').textContent=`${cur+1} / ${S.length}`;$('nv-ttl').textContent=s.dataset.t;
+  $('prog').style.width=((cur+1)/S.length*100)+'%';
+  try{history.replaceState(null,'','#s'+(cur+1))}catch(e){}
+  [...$('idx-ol').children].forEach((li,k)=>li.classList.toggle('cur',k===cur));
+}
+function next(){const h=steps(S[cur]).find(e=>!e.classList.contains('shown'));if(h){h.classList.add('shown');return}show(cur+1)}
+function prev(){show(cur-1,true)}
+$('idx-ol').innerHTML=S.map(s=>`<li><button type="button">${s.dataset.t}</button></li>`).join('');
+[...$('idx-ol').children].forEach((li,k)=>li.firstChild.onclick=()=>{show(k);idx(false)});
+function idx(o){$('idx').classList.toggle('open',o)}
+$('nv-next').onclick=next;$('nv-prev').onclick=prev;$('nv-idx').onclick=()=>idx(true);$('idx-x').onclick=()=>idx(false);
+function fs(){const d=document,el=d.documentElement;try{d.fullscreenElement?d.exitFullscreen():(el.requestFullscreen&&el.requestFullscreen().catch(()=>{}))}catch(e){}}
+$('nv-fs').onclick=fs;
+document.addEventListener('keydown',e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  const t=e.target,inField=t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT');
+  if(e.code==='Space'&&busy){e.preventDefault();busy();return}
+  if(e.key==='Escape'){idx(false);return}
+  if(inField)return;
+  if(e.code==='Space'&&t&&t.tagName==='BUTTON')return;
+  if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();next()}
+  else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();prev()}
+  else if(e.key==='Home')show(0);else if(e.key==='End')show(S.length-1);
+  else if(e.key==='f'||e.key==='F')fs();
+  else if(e.key==='i'||e.key==='I')idx(!$('idx').classList.contains('open'));
+});
+
+/* ---------- abertura: contagem de votos ---------- */
+(function(){
+  const G={v1:['Sensação e percepção','Atenção e consciência','Memória','Linguagem','Pensamento e raciocínio','Emoção','Cognição social'],v2:['Sim','Talvez','Não']};
+  const N={v1:G.v1.map(()=>0),v2:G.v2.map(()=>0)};
+  function draw(g){const max=Math.max(1,...N[g]);
+    $(g).innerHTML=G[g].map((l,i)=>`<div class="vote"><button type="button" data-i="${i}" data-d="1">${l}</button><div class="track"><div class="fill" style="width:${N[g][i]/max*100}%"></div></div><span class="v">${N[g][i]}</span><button type="button" class="less" data-i="${i}" data-d="-1" aria-label="Tirar um voto de ${l}">−</button></div>`).join('')}
+  ['v1','v2'].forEach(g=>{draw(g);$(g).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;N[g][i]=Math.max(0,N[g][i]+(+b.dataset.d));draw(g)})});
+  $('v-reset').onclick=()=>{['v1','v2'].forEach(g=>{N[g].fill(0);draw(g)})};
+})();
+
+/* ---------- replicação e WEIRD ---------- */
+seg($('rp-seg'),['Estudos originais','Replicações'],i=>{const n=i?36:97;dots($('rp-dots'),n);
+  $('rp-txt').textContent=i?'36% das replicações tiveram resultado estatisticamente significativo, com efeitos de metade do tamanho.':'97% dos estudos originais tinham resultado estatisticamente significativo.'});
+bars($('wd-bars'),[{l:'Parcela das amostras',v:96,c:'hi'},{l:'Parcela da população mundial',v:12,c:'warm'}],100,0,'%');
+
+/* ---------- prints ---------- */
+(function(){
+  const X=[
+    {n:'YouTube',t:'YouTube: a próxima escolha já vem pronta',img:'youtube.jpg',m:[[985,330],[712,700],[1205,150]],
+     it:[['Sugestões já ordenadas','Menos alternativas para comparar.'],['Reprodução automática','Com 76 usuários da Netflix, desligá-la reduziu o tempo diário de uso.'],['Miniatura e duração','Reconhecidas de relance, sem leitura.']],
+     src:'Captura da página pública em 26/11/2026. Schaffner et al. (2025), estudo feito na Netflix.'},
+    {n:'Netflix',t:'Netflix: decidir em poucos segundos',img:'netflix_genre.jpg',m:[[130,775]],
+     it:[['Fileiras curtas, selo de cor','A busca visual já vem organizada.'],['60 a 90 segundos','de escolha antes de o assinante perder o interesse.',1],['Cerca de 80%','das horas assistidas vêm de recomendações.',1]],
+     src:'Captura em 26/11/2026. Gomez-Uribe & Hunt (2015): pesquisa interna da empresa, sem método descrito.'},
+    {n:'Instagram',t:'Instagram: nem toda opção tem o mesmo peso',img:'instagram.jpg',m:[[560,550]],
+     it:[['Duas opções, pesos diferentes','“Cadastre-se” é um botão cheio e colorido. “Entrar” é um texto pequeno logo abaixo.'],['No slide seguinte','a turma liga e desliga esse tipo de recurso em uma oferta fictícia.',1]],
+     src:'Captura em 26/11/2026.'},
+  ];
+  seg($('sh-seg'),X.map(x=>x.n),i=>{const x=X[i];$('sh-title').textContent=x.t;$('sh-src').textContent=x.src;
+    $('sh-shot').innerHTML=`<img src="img/${x.img}" alt="Captura de tela: ${x.n}">`+x.m.map((p,k)=>`<span class="mk" style="left:${p[0]/14.4}%;top:${p[1]/9}%">${k+1}</span>`).join('');
+    let k=0;$('sh-items').innerHTML=x.it.map(r=>`<div class="item"><i${r[2]?' style="background:var(--neutro)"':''}>${r[2]?'·':++k}</i><div><b>${r[0]}</b><span>${r[1]}</span></div></div>`).join('')});
+})();
+
+/* ---------- manipulação: Mathur et al. (2019), tabela 1 ---------- */
+(function(){
+  const P=[
+    {k:'vis',n:'Interferência visual',cat:'Desorientação',q:25,p:'Atenção: aceitar ganha cor e tamanho; recusar quase some.'},
+    {k:'shame',n:'Recusa constrangedora',cat:'Desorientação',q:169,p:'Emoção: a recusa é escrita para dar vergonha.'},
+    {k:'press',n:'Venda sob pressão',cat:'Desorientação',q:67,p:'Regra padrão: a versão mais cara já vem selecionada.'},
+    {k:'timer',n:'Contagem regressiva',cat:'Urgência',q:393,p:'Decisão sob pressão de tempo. Este contador reinicia ao chegar a zero.'},
+    {k:'stock',n:'Aviso de estoque baixo',cat:'Escassez',q:632,p:'Pensamento: o que parece raro parece valer mais.'},
+    {k:'social',n:'Aviso de atividade',cat:'Prova social',q:313,p:'Cognição social: seguimos o que os outros parecem fazer.'},
+  ];
+  const mk=$('mk'),st={};let sec=300,iv=null;
+  $('mk-tg').innerHTML=P.map(p=>`<label class="tg" for="mk-${p.k}-t"><input type="checkbox" id="mk-${p.k}-t" data-k="${p.k}"><div><b>${p.n}</b> <span class="tag">${p.cat}</span> <span class="tag" style="background:none;color:var(--muted)">${fmt(p.q)} ocorrências</span><span>${p.p}</span></div></label>`).join('');
+  function clock(){$('mk-clock').textContent=`${String(Math.floor(sec/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`}
+  function apply(){
+    mk.classList.toggle('vis',!!st.vis);
+    $('mk-no').textContent=st.shame?'Não, prefiro continuar lendo devagar':'Agora não';
+    $('mk-timer').hidden=!st.timer;$('mk-stock').hidden=!st.stock;$('mk-social').hidden=!st.social;
+    if(st.timer&&!iv){sec=300;clock();iv=setInterval(()=>{sec=sec>0?sec-1:300;clock()},1000)}
+    if(!st.timer&&iv){clearInterval(iv);iv=null}
+    const n=P.filter(p=>st[p.k]).length;
+    $('mk-count').textContent=n?`${n} de 6 recursos ligados. O preço e o produto são os mesmos da versão sem nenhum.`:'Nenhum recurso ligado: esta é a oferta neutra.';
+    $('mk-out').textContent='';
+  }
+  $('mk-tg').addEventListener('change',e=>{const k=e.target.dataset.k;st[k]=e.target.checked;
+    if(k==='press'){$('mk-prem').checked=e.target.checked;$('mk-basic').checked=!e.target.checked}apply()});
+  $('mk-yes').onclick=()=>$('mk-out').textContent=`Você aceitou o plano ${$('mk-prem').checked?'de R$ 129':'de R$ 49'}. Nada foi enviado: a oferta é fictícia.`;
+  $('mk-no').onclick=()=>$('mk-out').textContent='Você recusou.';
+  apply();
+})();
+
+/* ---------- transferência ---------- */
+const TR=[['Na tarefa treinada','extensa',90,'Quem treina um jogo melhora naquele jogo.'],['Em tarefas parecidas','menor',45,'Há menos evidência de ganho em tarefas próximas da treinada.'],['No dia a dia','pouca',12,'Há pouca evidência de melhora no desempenho cotidiano.']];
+seg($('tr-seg'),TR.map(t=>t[0]),i=>{$('tr-bar').style.width=TR[i][2]+'%';$('tr-big').innerHTML=`${TR[i][1]}<small>evidência</small>`;$('tr-txt').textContent=TR[i][3]});
+
+/* ---------- Loftus & Palmer ---------- */
+const LP=[['contacted',31.8,'encostaram'],['hit',34.0,'atingiram'],['bumped',38.1,'bateram'],['collided',39.3,'colidiram'],['smashed',40.8,'esmagaram']];
+seg($('lp-seg'),LP.map(v=>v[0]),i=>{
+  bars($('lp-bars'),LP.map((v,j)=>({l:v[0],v:v[1],c:j===i?'hi':''})),45,1);
+  $('lp-big').innerHTML=`${fmt(LP[i][1],1)}<small>milhas por hora</small>`;
+  $('lp-txt').textContent=`Estimativa média com “${LP[i][0]}” (algo como “${LP[i][2]}”; tradução aproximada). Cerca de ${fmt(LP[i][1]*1.609,0)} km/h. Entre o verbo mais forte e o mais fraco: 9 milhas por hora.`});
+bars($('lp-glass'),[{l:'Com smashed',v:32,c:'hi'},{l:'Com hit',v:14},{l:'Sem pergunta de velocidade',v:12}],100,0,'%');
+
+/* ---------- regra padrão ---------- */
+['a','b'].forEach(x=>{$('pd-'+x).addEventListener('input',e=>$('pd-'+x+'o').textContent=e.target.value)});
+$('pd-go').onclick=()=>{const a=+$('pd-a').value,b=+$('pd-b').value;$('pd-res').hidden=false;$('pd-read').hidden=false;
+  bars($('pd-bars'),[{l:'A · previsão da turma',v:a},{l:'A · precisa marcar',v:42,c:'hi'},{l:'B · previsão da turma',v:b},{l:'B · já vem marcada',v:82,c:'hi'},{l:'Sem opção marcada',v:79,c:'warm'}],100,0,'%');
+  bars($('pd-ms'),[{l:'Adesão por iniciativa própria',v:37},{l:'Inscrição automática',v:86,c:'hi'}],100,0,'%')};
+
+/* ---------- quanto funciona ---------- */
+bars($('ef-pp'),[{l:'Artigos acadêmicos',v:8.7,c:'warm'},{l:'Unidades de governo',v:1.4,c:'hi'}],10,1);
+seg($('ef-seg'),['Como publicado','Corrigido o viés de publicação'],i=>{const d=i?0.04:0.43;
+  $('ef-big').innerHTML=`d = ${fmt(d,2)}`;$('ef-bar').style.width=(d/0.8*100)+'%';
+  $('ef-txt').textContent=i?'Na reanálise, o efeito combinado fica próximo de zero. Os autores ressalvam que alguns nudges podem funcionar.':'Efeito médio da meta-análise, já com a correção que os próprios autores publicaram.'});
+
+/* ---------- mapa dos campos ---------- */
+(function(){
+  const M=[
+    ['sec-lab','1 · Laboratório','Mede atenção, memória e decisão','Produz o conhecimento que os outros campos usam'],
+    ['sec-ux','2 · Produtos digitais','Desenha telas que cabem na atenção e na memória','Para quem usa aplicativos e serviços'],
+    ['sec-reab','3 · Hospital e clínica','Reabilita atenção, memória e linguagem após uma lesão','Para pacientes e famílias'],
+    ['sec-just','4 · Sistema de justiça','Leva a ciência da memória ao reconhecimento de pessoas','Para vítimas, acusados e juízes'],
+    ['sec-gov','5 · Governo','Desenha formulários, avisos e regras padrão','Para quem depende de serviços públicos'],
+    ['sec-dados','6 · Dados e decisão','Desenha gráficos e indicadores que se leem sem engano','Para quem decide em escolas e redes'],
+  ];
+  ['map','map2'].forEach(id=>{$(id).innerHTML=M.map(m=>`<button type="button" data-go="${m[0]}"><small>${m[1]}</small><b>${m[2]}</b><em>${m[3]}</em></button>`).join('');
+    $(id).addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(S.indexOf($(b.dataset.go)))})});
+})();
+
+/* ---------- quadrante ---------- */
+(function(){
+  const E=[
+    ['Posner (1980): como a atenção se desloca no espaço',['bohr'],'Busca entender o mecanismo, sem um uso em vista: básica pura.'],
+    ['Strayer & Johnston (2001): conversar ao celular e dirigir',['pasteur'],'Pergunta sobre o mecanismo da atenção dividida, motivada por um problema de segurança: básica inspirada pelo uso.'],
+    ['Teste de duas versões de um botão em um aplicativo',['edison'],'Quer saber qual versão funciona melhor, sem perguntar por quê: aplicada pura. (Exemplo genérico.)'],
+    ['Loftus & Palmer (1974): a pergunta muda a lembrança',['bohr','pasteur'],'Para discutir: uma pergunta sobre como a memória funciona, feita com um filme de acidente de trânsito.'],
+  ];
+  $('q-pick').innerHTML=E.map(e=>`<button type="button" aria-pressed="false">${e[0]}</button>`).join('');
+  [...$('q-pick').children].forEach((b,i)=>b.onclick=()=>{
+    [...$('q-pick').children].forEach(c=>c.setAttribute('aria-pressed',c===b));
+    ['bohr','pasteur','edison'].forEach(k=>{$('q-'+k).classList.remove('hit','maybe')});
+    E[i][1].forEach(k=>$('q-'+k).classList.add(E[i][1].length>1?'maybe':'hit'));
+    $('q-txt').textContent=E[i][2]});
+})();
+
+/* ---------- Posner em câmera lenta ---------- */
+(function(){
+  let cue=0,tgt=0,tm=[];const X=['21%','79%'],side=['l','r'];
+  const clr=()=>{tm.forEach(clearTimeout);tm=[]};
+  function reset(){clr();side.forEach(s=>{$('ps-'+s).innerHTML='';$('ps-'+s).classList.remove('cue')});$('ps-spot').style.left='50%'}
+  leave.push(reset);
+  seg($('ps-cue'),['Esquerda','Direita'],i=>{cue=i});
+  seg($('ps-tgt'),['Esquerda','Direita'],i=>{tgt=i});
+  $('ps-run').onclick=()=>{reset();const valid=cue===tgt;$('ps-prog').textContent='1. A caixa pisca.';
+    tm.push(setTimeout(()=>{$('ps-'+side[cue]).classList.add('cue');$('ps-spot').style.left=X[cue]},500));
+    tm.push(setTimeout(()=>{$('ps-'+side[cue]).classList.remove('cue');$('ps-prog').textContent='2. A atenção vai para lá, sem os olhos.'},1100));
+    tm.push(setTimeout(()=>{$('ps-'+side[tgt]).innerHTML='<i></i>';$('ps-prog').textContent=valid?'3. O ponto surge onde a atenção já está.':'3. O ponto surge do outro lado: a atenção precisa voltar.';
+      if(!valid)$('ps-spot').style.left=X[tgt]},1900));
+    tm.push(setTimeout(()=>{$(valid?'ps-mv':'ps-mi').style.width=valid?'35%':'80%';
+      $('ps-prog').textContent=valid?'Detectado: resposta mais rápida.':'Detectado: resposta mais lenta.'},valid?2200:2900));
+  };
+})();
+
+/* ---------- Strayer & Johnston ---------- */
+seg($('st-seg'),['Só dirigindo','Celular na mão','Viva-voz'],i=>{
+  $('st-fill').style.width=(i?80:40)+'%';$('st-m').classList.toggle('ok',!i);
+  $('st-big').innerHTML=i?'2×<small>o dobro de sinais perdidos</small>':'1×<small>referência</small>';
+  $('st-txt').textContent=['Dirigindo sem conversar: a linha de base do estudo.','Conversando com o aparelho na mão, o motorista perde o dobro de sinais.','Com as mãos livres, o resultado é o mesmo do aparelho na mão.'][i]});
+
+/* ---------- interfaces: redesenhe a tela ---------- */
+(function(){
+  const T=[
+    {k:'hick',n:'Agrupar o menu',p:'Hick-Hyman: mais alternativas, escolha mais lenta.'},
+    {k:'fitts',n:'Botão principal grande e perto do polegar',p:'Fitts: alvo pequeno e distante demora mais.'},
+    {k:'cor',n:'Dar uma cor única ao aviso',p:'Busca visual: o que é único em cor é achado de imediato.'},
+  ];
+  const st={};
+  const ITENS=['Agendar','Remarcar','Cancelar','Resultados','Receitas','Atestados','Pagamentos','Reembolso','Meus dados','Convênio','Ajuda','Ouvidoria'];
+  const GRUPOS=['Consultas','Exames e receitas','Pagamentos','Minha conta'];
+  $('ux-tg').innerHTML=T.map(t=>`<label class="tg" style="font-size:.8em" for="ux-${t.k}"><input type="checkbox" id="ux-${t.k}" data-k="${t.k}"><div><b>${t.n}</b><span>${t.p}</span></div></label>`).join('');
+  function draw(){
+    const menu=st.hick?`<div class="menu g">${GRUPOS.map(g=>`<span>${g}</span>`).join('')}</div>`:`<div class="menu">${ITENS.map(g=>`<span>${g}</span>`).join('')}</div>`;
+    const ntc=`<div class="ntc ${st.cor?'hot':''}">Sua consulta foi remarcada para sexta, 9h</div>`;
+    const small=`<button class="cta small" type="button">Confirmar presença</button>`;
+    const big=`<div class="foot"><button class="cta bigb" type="button">Confirmar presença</button></div>`;
+    $('ux-phone').innerHTML=`<div class="top"><span>Clínica-escola</span>${st.fitts?'':small}</div>${st.cor?ntc:''}${menu}${st.cor?'':ntc}${st.fitts?big:''}<span class="thumb">polegar</span>`;
+    const bits=st.hick?2:Math.log2(12),id=st.fitts?Math.log2(2*3/4):Math.log2(2*12/0.6);
+    $('ux-meter').innerHTML=
+      `<div class="m ${st.hick?'ok':''}"><span>Informação para escolher no menu: <b>${fmt(bits,1)} bits</b> (${st.hick?'4 grupos':'12 opções'})</span><div class="track"><div class="fill" style="width:${bits/4*100}%"></div></div></div>`+
+      `<div class="m ${st.fitts?'ok':''}"><span>Dificuldade de alcançar o botão: <b>${fmt(id,1)} bits</b> (${st.fitts?'4 cm de largura, a 3 cm':'0,6 cm de largura, a 12 cm'})</span><div class="track"><div class="fill" style="width:${Math.max(4,id/6*100)}%"></div></div></div>`+
+      `<div class="m ${st.cor?'ok':''}"><span>Achar o aviso: <b>${st.cor?'salta aos olhos':'item por item'}</b></span><div class="track"><div class="fill" style="width:${st.cor?12:85}%"></div></div></div>`;
+    const n=T.filter(t=>st[t.k]).length;
+    $('ux-txt').textContent=n===3?'Mesmo conteúdo, mesma clínica. Mudou só o que a tela exige da atenção, da decisão e do movimento.':n?`${n} de 3 mudanças aplicadas.`:'Tela original: tudo está lá, mas o usuário precisa procurar, escolher entre 12 opções e alcançar um botão pequeno.';
+  }
+  $('ux-tg').addEventListener('change',e=>{st[e.target.dataset.k]=e.target.checked;draw()});
+  draw();
+})();
+
+/* ---------- negligência (ilustração) ---------- */
+(function(){
+  const f=$('ng-field');let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+  const P=[];for(let r=0;r<4;r++)for(let c=0;c<8;c++)P.push({x:(c+.5)/8*100+(rnd()-.5)*5,y:(r+.5)/4*100+(rnd()-.5)*10,t:(r*8+c)%2===(r%2)});
+  P.forEach(p=>{const s=document.createElement('span');s.textContent=p.t?'★':'●';if(p.t)s.className='t';s.style.left=p.x+'%';s.style.top=p.y+'%';p.el=s;f.appendChild(s)});
+  const T=P.filter(p=>p.t);
+  const TXT=['Sem lesão: a pessoa percorre a folha inteira.','Depois de um AVC no hemisfério direito, a pessoa pode deixar de atender ao lado esquerdo. Ela enxerga, mas não procura ali.','O treino ensina a começar sempre por uma marca vermelha na margem esquerda e a varrer a folha a partir dela.'];
+  seg($('ng-seg'),['Sem lesão','Negligência à esquerda','Com treino de varredura'],i=>{
+    f.classList.toggle('neg',i===1);f.classList.toggle('trn',i===2);
+    let n=0;T.forEach((p,j)=>{const ok=i===0||(i===1?p.x>52:(p.x>40||j%3!==0));p.el.classList.toggle('ok',ok);if(ok)n++});
+    $('ng-big').innerHTML=`${n} de ${T.length}<small>estrelas marcadas</small>`;$('ng-txt').textContent=TXT[i]});
+})();
+
+/* ---------- aprendizagem sem erro (ilustração) ---------- */
+(function(){
+  let mode=0,tm=[];const clr=()=>{tm.forEach(clearTimeout);tm=[]};leave.push(()=>{clr()});
+  const S2=[
+    [['te','Palavra de cinco letras que começa com BR. Qual é?'],['pa','BRISA?'],['te','Não.'],['pa','BRAVO?'],['te','Não. É BRAÇO.'],['sep','Mais tarde, no teste'],['te','Qual era a palavra que começa com BR?'],['pa bad','BRISA.']],
+    [['te','A palavra começa com BR e é BRAÇO. Escreva: BRAÇO.'],['pa','BRAÇO.'],['te','Isso. De novo: BRAÇO.'],['pa','BRAÇO.'],['sep','Mais tarde, no teste'],['te','Qual era a palavra que começa com BR?'],['pa good','BRAÇO.']],
+  ];
+  function idle(){clr();$('er-talk').innerHTML='<p class="sep">Terapeuta à esquerda, paciente à direita</p>'}
+  seg($('er-seg'),['Com erro: o paciente tenta adivinhar','Sem erro: o paciente recebe a resposta'],i=>{mode=i;idle()});
+  $('er-run').onclick=()=>{idle();S2[mode].forEach((l,k)=>tm.push(setTimeout(()=>{const p=document.createElement('p');p.className=l[0];p.textContent=l[1];$('er-talk').appendChild(p)},500+k*850)))};
+})();
+
+/* ---------- reconhecimento de pessoas ---------- */
+(function(){
+  const R=[
+    {a:'art. 6º',on:'Antes de tudo, a testemunha descreve a pessoa com as próprias palavras.',off:'A testemunha é levada direto para ver o suspeito.'},
+    {a:'art. 7º',on:'Aviso: o autor do crime pode não estar entre as pessoas.',off:'“É este aqui, não é?”'},
+    {a:'art. 8º',on:'O suspeito aparece ao lado de 4 pessoas parecidas com ele.',off:'O suspeito aparece sozinho.'},
+    {a:'art. 9º',on:'Ninguém comenta a escolha da testemunha.',off:'“Isso, é ele mesmo.”'},
+    {a:'art. 5º',on:'Tudo é gravado, inclusive o grau de certeza.',off:'Nada fica registrado.'},
+    {a:'art. 2º',on:'O reconhecimento é feito uma única vez.',off:'O reconhecimento é repetido depois, na audiência.'},
+  ];
+  const st=R.map(()=>false);
+  const fig=l=>`<div><svg viewBox="0 0 40 70" aria-hidden="true"><circle cx="20" cy="13" r="10" style="fill:var(--neutro)"/><path d="M4 70V42a16 16 0 0 1 32 0v28z" style="fill:var(--neutro)"/></svg>${l}</div>`;
+  function draw(){
+    $('lu-proc').innerHTML=R.map((r,i)=>`<label class="${st[i]?'on':''}" for="lu-${i}"><input type="checkbox" id="lu-${i}" data-i="${i}" ${st[i]?'checked':''}><small>${r.a}</small><span>${st[i]?r.on:r.off}</span></label>`).join('');
+    $('lu-fig').innerHTML=st[2]?[1,2,3,4,5].map(n=>fig(n)).join(''):fig('suspeito');
+    const n=st.filter(Boolean).length;
+    $('lu-big').innerHTML=`${n} de 6<small>proteções da memória ativas</small>`;
+    $('lu-txt').textContent=n===0?'Cada passo sugere a resposta à testemunha, e a lembrança original pode ser alterada sem que ela perceba.':n===6?'O procedimento passa a tratar a memória como uma prova frágil, que se contamina.':'Ligue e desligue cada regra para ver o que muda na cena.';
+  }
+  $('lu-proc').addEventListener('change',e=>{st[+e.target.dataset.i]=e.target.checked;draw()});
+  $('lu-off').onclick=()=>{st.fill(false);draw()};$('lu-on').onclick=()=>{st.fill(true);draw()};
+  draw();
+})();
+
+/* ---------- gráficos ---------- */
+const C5=['var(--accent)','var(--warm)','var(--neutro)','var(--alvo)','var(--muted)'];
+const svg=(w,h,inner)=>`<svg viewBox="0 0 ${w} ${h}" role="img">${inner}</svg>`;
+/* ---------- dados reais: CNJ, Cniups, 5º bimestre de 2026 ---------- */
+const C7=['var(--accent)','var(--warm)','var(--neutro)','var(--alvo)','var(--muted)','var(--line)','var(--fg)'];
+const TOT=11573;
+const B21=[];(()=>{let bb=3,y=2023;for(let i=0;i<21;i++){B21.push(bb+'º/'+String(y).slice(2));bb++;if(bb>6){bb=1;y++}}})();
+function serie(el,labels,vals,o){o=o||{};const W=440,H=240,l=44,r=14,t=18,bm=26,sus=o.sus||[];
+  const ok=vals.filter((v,i)=>v!=null&&!sus.includes(i));let lo=o.zero?0:Math.min(...ok),hi=Math.max(...ok);
+  if(!o.zero){const pad=(hi-lo)*.15||1;lo-=pad;hi+=pad}else hi*=1.1;
+  const raw=(hi-lo)/4,mag=Math.pow(10,Math.floor(Math.log10(raw))),nice=[1,2,2.5,5,10].find(m=>m*mag>=raw)*mag;lo=Math.floor(lo/nice)*nice;hi=Math.ceil(hi/nice)*nice;
+  const n=vals.length,px=o.tipo==='barras'?12:6,x=i=>l+px+i*(W-l-r-2*px)/(n-1),y=v=>t+(hi-v)/(hi-lo)*(H-t-bm);let s='';
+  for(let g=lo;g<=hi+1e-9;g+=nice)s+=`<line x1="${l}" x2="${W-r}" y1="${y(g)}" y2="${y(g)}" style="stroke:var(--line)"/><text x="${l-5}" y="${y(g)+4}" text-anchor="end">${fmt(Math.round(g))}</text>`;
+  const step=Math.ceil(n/7);labels.forEach((lb,i)=>{if(i%step===0||i===n-1)s+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle">${lb}</text>`});
+  const flag=i=>`<text class="w" x="${x(i)}" y="${H-bm-6}" text-anchor="middle">a verificar</text>`;
+  if(o.tipo==='barras'){const bw=Math.min(26,(W-l-r)/n*.7),y0=y(lo);
+    vals.forEach((v,i)=>{if(sus.includes(i)){s+=flag(i);return}
+      s+=`<rect x="${x(i)-bw/2}" y="${y(v)}" width="${bw}" height="${Math.max(1,y0-y(v))}" style="fill:${i===n-1?'var(--warm)':'var(--accent)'}"/>`;if(n<=10)s+=`<text class="v" x="${x(i)}" y="${y(v)-4}" text-anchor="middle">${fmt(v)}</text>`})}
+  else{let sg=[];const flush=()=>{if(sg.length>1)s+=`<polyline points="${sg.join(' ')}" style="fill:none;stroke:var(--accent);stroke-width:2.5"/>`;sg=[]};
+    vals.forEach((v,i)=>{if(sus.includes(i)){flush();s+=flag(i)}else{sg.push(x(i)+','+y(v));s+=`<circle cx="${x(i)}" cy="${y(v)}" r="3" style="fill:var(--accent)"/>`}});flush();
+    s+=`<text class="v" x="${x(0)}" y="${y(vals[0])-8}">${fmt(vals[0])}</text><circle cx="${x(n-1)}" cy="${y(vals[n-1])}" r="5" style="fill:var(--warm)"/><text class="w" x="${x(n-1)}" y="${y(vals[n-1])-9}" text-anchor="end">${fmt(vals[n-1])}</text>`}
+  el.innerHTML=svg(W,H,s)}
+
+/* quem são os adolescentes: barras, pizza, em cada 100 */
+(function(){
+  const D=[
+    {n:'Medida',ans:'Sete em cada dez cumprem internação.',excl:1,d:[['Internação',7955],['Internação provisória',2027],['Semiliberdade',1311],['Internação sanção',228],['Outros',52]]},
+    {n:'Idade',ans:'Mais da metade tem 17 anos ou mais.',excl:1,pc:1,d:[['18 a 21 anos',24.1],['17 anos',33.6],['16 anos',23.2],['15 anos',12.5],['14 anos',4.7],['12 e 13 anos',1.9]]},
+    {n:'Raça/cor',ans:'Três em cada quatro são pretos ou pardos.',excl:1,pc:1,d:[['Pardos',54.4],['Brancos',24.7],['Pretos',20.3],['Amarelos, indígenas e quilombolas',0.6]]},
+    {n:'Grupos específicos',ans:'Grupos pequenos, que somem em qualquer média.',excl:0,d:[['LGBTI',148],['Com filhos(as)',42],['Imigrantes',38],['Deficiência física',23],['Gestantes',11],['Lactantes',7]]},
+  ];let di=0,vi=0;
+  const TXT=['Barras: comprimentos sobre a mesma linha de base. A ordem e as distâncias se leem de relance.','Pizza: tente ordenar as fatias sem olhar os rótulos. As menores quase não se veem.','Em cada 100: cada ponto é uma pessoa em cem. Grupos abaixo de 0,5% não chegam a formar um ponto.'];
+  function draw(){const X=D[di],rows=X.d.map(r=>({l:r[0],p:X.pc?r[1]:r[1]/TOT*100,a:X.pc?null:r[1]}));$('ad-ans').textContent=X.ans;let v=vi,msg='';
+    if(v===1&&!X.excl){v=0;msg='Pizza não se aplica aqui: as categorias não são partes de um mesmo todo (a mesma pessoa pode estar em mais de uma). Mostrando barras. '}
+    const lab=r=>fmt(r.p,1)+'%'+(r.a!=null?' · '+fmt(r.a):'');
+    if(v===0){const mx=Math.max(...rows.map(r=>r.p))*1.05;$('ad-chart').innerHTML=svg(440,34*rows.length+10,rows.map((r,i)=>`<text x="150" y="${27+i*34}" text-anchor="end">${r.l.length>24?r.l.slice(0,23)+'…':r.l}</text><rect x="158" y="${10+i*34}" width="${Math.max(1,r.p/mx*170)}" height="22" rx="3" style="fill:${X.excl?C7[i]:'var(--warm)'}"/><text class="v" x="${164+r.p/mx*170}" y="${27+i*34}">${lab(r)}</text>`).join(''))}
+    else if(v===1){let a=-Math.PI/2,s='';const tot=rows.reduce((q,r)=>q+r.p,0);
+      rows.forEach((r,i)=>{const e=a+r.p/tot*2*Math.PI,big=e-a>Math.PI?1:0;s+=`<path d="M110 110L${(110+100*Math.cos(a)).toFixed(1)} ${(110+100*Math.sin(a)).toFixed(1)}A100 100 0 ${big} 1 ${(110+100*Math.cos(e)).toFixed(1)} ${(110+100*Math.sin(e)).toFixed(1)}Z" style="fill:${C7[i]};stroke:var(--surface);stroke-width:1.5"/>`;a=e});
+      rows.forEach((r,i)=>s+=`<rect x="235" y="${24+i*26}" width="12" height="12" style="fill:${C7[i]}"/><text x="253" y="${35+i*26}">${r.l.length>28?r.l.slice(0,27)+'…':r.l}</text>`);
+      $('ad-chart').innerHTML=svg(440,220,s)}
+    else if(X.excl){let cells=[],acc=0;rows.forEach((r,i)=>{acc+=r.p;while(cells.length<Math.round(acc)&&cells.length<100)cells.push(i)});while(cells.length<100)cells.push(-1);
+      $('ad-chart').innerHTML=`<div class="cem"><div class="g">${cells.map(c=>`<i style="${c<0?'':'background:'+C7[c]}"></i>`).join('')}</div><ul>${rows.map((r,i)=>`<li><i style="background:${C7[i]}"></i>${r.l}: <b>${r.p<.5?'menos de 1':Math.round(r.p)} em cada 100</b></li>`).join('')}</ul></div>`}
+    else $('ad-chart').innerHTML=`<div class="cem"><div class="g">${Array.from({length:100},(_,i)=>`<i style="${i<Math.round(rows[0].p)?'background:var(--warm)':''}"></i>`).join('')}</div><ul>${rows.map(r=>`<li><b>${r.p<.5?'Menos de 1':Math.round(r.p)} em cada 100</b>: ${r.l} (${fmt(r.a)})</li>`).join('')}</ul></div>`;
+    $('ad-txt').textContent=msg+TXT[v]}
+  seg($('ad-dim'),D.map(d=>d.n),i=>{di=i;draw()});
+  seg($('ad-vis'),['Barras','Pizza','Em cada 100'],i=>{vi=i;draw()},1);
+})();
+
+/* população por bimestre */
+(function(){
+  const POP=[9776,9859,9696,9124,9679,9722,10186,9911,9982,9940,10271,10304,10297,10408,10778,10924,11222,11142,11594,11206,11573];let f=1,ax=1;
+  function draw(){serie($('pp-chart'),B21,POP,{tipo:f?'barras':'linha',zero:!!ax});
+    $('pp-txt').textContent=(ax?'Com o eixo desde zero, a variação parece pequena.':'Com o eixo ajustado aos dados, a variação fica visível, mas parece maior.')+(f?' Em barras, o olho compara alturas vizinhas.':' Em linha, o olho segue a trajetória.')}
+  seg($('pp-form'),['Linha','Barras'],i=>{f=i;draw()},1);
+  seg($('pp-axis'),['Ajustado aos dados','Desde zero'],i=>{ax=i;draw()},1);
+})();
+
+/* Alagoas e São Paulo: [nome, AL%, SP%, BR%, AL n, SP n, leitura] */
+(function(){
+  const C=[
+    ['Medicação controlada',35.3,13.6,28.6,61,653,'Em número absoluto, São Paulo tem dez vezes mais. Em proporção, Alagoas tem mais que o dobro.'],
+    ['Saúde mental sem diagnóstico',13.3,0.5,6.8,23,25,'Quase o mesmo número absoluto (23 e 25) e proporções muito diferentes. Diferença real ou critério de registro diferente?'],
+    ['Saúde mental com diagnóstico',5.2,9.4,12.1,9,451,'Em Alagoas são 9 adolescentes: um caso a mais ou a menos muda bastante o percentual.'],
+    ['Taxa de ocupação',42.61,84.52,64.9,173,4800,'São Paulo está perto da capacidade; Alagoas tem mais da metade das vagas livres. A média nacional não descreve nenhum dos dois.'],
+  ];let k=0,ab=0;
+  function draw(){const c=C[k],v=ab?[c[4],c[5]]:[c[1],c[2]],max=ab?Math.max(...v)*1.2:100,W=440,l=80,r=70,x=q=>l+q/max*(W-l-r);let s='';
+    if(!ab)s+=`<line x1="${x(c[3])}" x2="${x(c[3])}" y1="20" y2="118" style="stroke:var(--alvo);stroke-width:2;stroke-dasharray:5 4"/><text x="${x(c[3])}" y="13" text-anchor="middle" style="fill:var(--alvo);font-weight:600">Brasil: ${fmt(c[3],1)}%</text>`;
+    ['Alagoas','São Paulo'].forEach((n,i)=>s+=`<text class="v" x="${l-8}" y="${52+i*46}" text-anchor="end">${n}</text><rect x="${l}" y="${34+i*46}" width="${Math.max(1,x(v[i])-l)}" height="28" rx="3" style="fill:${i?'var(--warm)':'var(--accent)'}"/><text class="v" x="${x(v[i])+6}" y="${53+i*46}">${ab?fmt(v[i]):fmt(v[i],1)+'%'}</text>`);
+    $('cp-chart').innerHTML=svg(W,130,s);$('cp-txt').textContent=c[6];
+    $('cp-alert').textContent=ab?'Em número absoluto, São Paulo sempre parece maior: tem 28 vezes mais adolescentes que Alagoas.':(c[4]<30?`Atenção a números pequenos: em Alagoas, este indicador se apoia em ${c[4]} adolescentes.`:'Em %, sobre o total de adolescentes de cada estado'+(k===3?' (aqui, adolescentes por 100 vagas).':'.'))}
+  seg($('cp-ind'),C.map(c=>c[0]),i=>{k=i;draw()});
+  seg($('cp-val'),['Proporção','Nº absoluto'],i=>{ab=i;draw()},1);
+})();
+
+/* valor suspeito */
+(function(){
+  const L=['3º/23','6º/23','3º/24','6º/24','2º/25','3º/25','6º/25','3º/26'],V=[327,328,360,371,1,383,355,383];
+  seg($('un-seg'),['Como no painel original','Com o valor marcado'],i=>{serie($('un-chart'),L,V,{tipo:'barras',zero:true,sus:i?[4]:[]});
+    $('un-txt').textContent=i?'O indicador é semestral, coletado no 3º e no 6º bimestres. O ponto de “1 unidade” é um registro isolado fora da coleta, e não um dado comparável.':'De 371 unidades para 1, e de volta a 383. Quem lê depressa procura uma causa: uma crise, uma mudança de regra.'});
+})();
+
+/* estudo das quatro visualizações: % de participantes (n = 25; mapa n = 24) */
+(function(){
+  const V=[
+    ['1. Barras “Grupo A, B, C, D”','Barras simples, sem nenhum rótulo social.',[56,28,16],[68,4,28,0],'Sem saber quem são os grupos, parte dos leitores explica a diferença pelo aluno ou pela aula.'],
+    ['2. Barras com raça e gênero','O mesmo gráfico, agora com “meninos brancos”, “meninas pretas” etc.',[100,0,0],[72,16,12,0],'Mudou só o nome dos grupos. Todas as explicações passam a ser estruturais, e a ação concreta se mantém.'],
+    ['3. Tabela por região','Tabela numérica por região do país, com dois grupos.',[100,0,0],[44,12,40,4],'A explicação continua estrutural, mas as propostas ficam genéricas.'],
+    ['4. Mapa','O mesmo recorte regional em um mapa colorido.',[96,0,0],[29,21,42,4],'A visualização mais elaborada foi a que menos gerou ação concreta na escola.'],
+  ];
+  seg($('ev-seg'),V.map(v=>v[0]),i=>{const v=V[i];$('ev-desc').textContent=v[1];$('ev-txt').textContent=v[4];
+    bars($('ev-at'),[{l:'Causas estruturais',v:v[2][0],c:'hi'},{l:'Escola ou aula',v:v[2][1]},{l:'O próprio aluno',v:v[2][2],c:'warm'}],100,0,'%');
+    bars($('ev-ac'),[{l:'Concreta, na escola',v:v[3][0],c:'hi'},{l:'Política ou estrutural',v:v[3][1]},{l:'Genérica, sem alvo',v:v[3][2],c:'warm'}],100,0,'%')});
+})();
+
+/* inferência: duas escolas iguais */
+(function(){
+  const NS=[10,30,100,1000];let n=10,wa=0,wb=0,tot=0;
+  const norm=()=>{let u=0,v=0;while(!u)u=Math.random();v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+  const samp=()=>{let s=0;for(let i=0;i<n;i++)s+=250+50*norm();return s/n};
+  function draw(a,b){const lo=200,hi=300,W=420,H=170,L=70,pw=W-L-50;const x=v=>L+Math.max(0,Math.min(1,(v-lo)/(hi-lo)))*pw;let s='';
+    [200,225,250,275,300].forEach(v=>s+=`<line x1="${x(v)}" x2="${x(v)}" y1="14" y2="${H-26}" style="stroke:var(--line)"/><text x="${x(v)}" y="${H-8}" text-anchor="middle">${v}</text>`);
+    [['Escola A',a,'var(--accent)'],['Escola B',b,'var(--warm)']].forEach((d,i)=>s+=`<text x="${L-8}" y="${52+i*56}" text-anchor="end">${d[0]}</text><rect x="${L}" y="${32+i*56}" width="${x(d[1])-L}" height="32" rx="3" style="fill:${d[2]}"/><text class="v" x="${x(d[1])+6}" y="${53+i*56}">${fmt(d[1],0)}</text>`);
+    $('if-chart').innerHTML=svg(W,H,s)}
+  function one(){const a=samp(),b=samp();tot++;a>b?wa++:wb++;return[a,b]}
+  function show2(a,b){draw(a,b);const d=Math.abs(a-b);$('if-big').innerHTML=`${fmt(d,1)}<small>pontos de diferença</small>`;
+    $('if-txt').textContent=`Nesta avaliação, a escola ${a>b?'A':'B'} ficou na frente, com ${n} alunos avaliados em cada uma.`;
+    $('if-tally').textContent=`Em ${tot} ${tot>1?'avaliações':'avaliação'}: A na frente ${wa}, B na frente ${wb}.`}
+  function reset(){wa=wb=tot=0;const r=one();show2(r[0],r[1])}
+  seg($('if-n'),NS.map(v=>fmt(v)),i=>{n=NS[i];reset()});
+  $('if-go').onclick=()=>{const r=one();show2(r[0],r[1])};
+  $('if-10').onclick=()=>{let r;for(let i=0;i<20;i++)r=one();show2(r[0],r[1])};
+})();
+
+/* ---------- referências ---------- */
+const REFS=[
+"Arnett, J. J. (2008). The neglected 95%: why American psychology needs to become less American. American Psychologist, 63(7), 602-614.",
+"Baddeley, A., & Wilson, B. A. (1994). When implicit learning fails: amnesia and the problem of error elimination. Neuropsychologia, 32(1), 53-68.",
+"Cleveland, W. S., & McGill, R. (1984). Graphical perception: theory, experimentation, and application to the development of graphical methods. Journal of the American Statistical Association, 79(387), 531-554.",
+"Churchland, P. S. (1986). Neurophilosophy: toward a unified science of the mind-brain. MIT Press.",
+"Cicerone, K. D., et al. (2019). Evidence-based cognitive rehabilitation: systematic review of the literature from 2009 through 2014. Archives of Physical Medicine and Rehabilitation, 100(8), 1515-1533.",
+"Conselho Nacional de Justiça (2022). Resolução nº 484, de 19 de dezembro de 2022.",
+"DellaVigna, S., & Linos, E. (2022). RCTs to scale: comprehensive evidence from two nudge units. Econometrica, 90(1), 81-116.",
+"Federal Trade Commission (2016, 5 jan.). Lumosity to pay $2 million to settle FTC deceptive advertising charges for its “brain training” program.",
+"Fitts, P. M. (1954). The information capacity of the human motor system in controlling the amplitude of movement. Journal of Experimental Psychology, 47(6), 381-391.",
+"Gomez-Uribe, C. A., & Hunt, N. (2015). The Netflix recommender system: algorithms, business value, and innovation. ACM Transactions on Management Information Systems, 6(4), art. 13.",
+"Henrich, J., Heine, S. J., & Norenzayan, A. (2010). The weirdest people in the world? Behavioral and Brain Sciences, 33(2-3), 61-83.",
+"Hick, W. E. (1952). On the rate of gain of information. Quarterly Journal of Experimental Psychology, 4(1), 11-26.",
+"Hyman, R. (1953). Stimulus information as a determinant of reaction time. Journal of Experimental Psychology, 45(3), 188-196.",
+"Innocence Project. DNA exonerations in the United States (1989-2020). innocenceproject.org",
+"Johnson, E. J., & Goldstein, D. (2003). Do defaults save lives? Science, 302(5649), 1338-1339.",
+"Loftus, E. F., & Palmer, J. C. (1974). Reconstruction of automobile destruction. Journal of Verbal Learning and Verbal Behavior, 13(5), 585-589.",
+"Madrian, B. C., & Shea, D. F. (2001). The power of suggestion: inertia in 401(k) participation and savings behavior. Quarterly Journal of Economics, 116(4), 1149-1187.",
+"Maier, M., et al. (2022). No evidence for nudging after adjusting for publication bias. PNAS, 119(31), e2200300119.",
+"Mathur, A., et al. (2019). Dark patterns at scale: findings from a crawl of 11K shopping websites. Proceedings of the ACM on Human-Computer Interaction, 3(CSCW), art. 81.",
+"Mertens, S., Herberz, M., Hahnel, U. J. J., & Brosch, T. (2022). The effectiveness of nudging: a meta-analysis of choice architecture interventions across behavioral domains. PNAS, 119(1), e2107346118. Correção: 119(19), e2204059119.",
+"Open Science Collaboration (2015). Estimating the reproducibility of psychological science. Science, 349(6251), aac4716.",
+"Petersen, S. E., & Posner, M. I. (2012). The attention system of the human brain: 20 years after. Annual Review of Neuroscience, 35, 73-89.",
+"Poldrack, R. A. (2006). Can cognitive processes be inferred from neuroimaging data? Trends in Cognitive Sciences, 10(2), 59-63.",
+"Posner, M. I. (1980). Orienting of attention. Quarterly Journal of Experimental Psychology, 32(1), 3-25.",
+"Posner, M. I., & Petersen, S. E. (1990). The attention system of the human brain. Annual Review of Neuroscience, 13, 25-42.",
+"Schaffner, B., et al. (2025). An experimental study of Netflix use and the effects of autoplay on watching behaviors. Proceedings of the ACM on Human-Computer Interaction, 9(2).",
+"Simons, D. J., et al. (2016). Do “brain-training” programs work? Psychological Science in the Public Interest, 17(3), 103-186.",
+"Stein, L. M. (coord.) (2015). Avanços científicos em psicologia do testemunho aplicados ao reconhecimento pessoal e aos depoimentos forenses. SAL/Ministério da Justiça (Pensando o Direito, n. 59).",
+"Stokes, D. E. (1997). Pasteur’s quadrant: basic science and technological innovation. Brookings Institution Press.",
+"Strayer, D. L., & Johnston, W. A. (2001). Driven to distraction: dual-task studies of simulated driving and conversing on a cellular telephone. Psychological Science, 12(6), 462-466.",
+"Superior Tribunal de Justiça (2020). Habeas Corpus 598.886/SC, Sexta Turma, rel. Min. Rogerio Schietti Cruz, julgado em 27/10/2020.",
+"Sunstein, C. R. (2014). Nudging: a very short guide. Journal of Consumer Policy, 37(4), 583-588.",
+"Sunstein, C. R. (2020). Sludge audits. Behavioural Public Policy (publicação online).",
+"Thaler, R. H., & Sunstein, C. R. (2008). Nudge: improving decisions about health, wealth, and happiness. Yale University Press.",
+"Treisman, A. M., & Gelade, G. (1980). A feature-integration theory of attention. Cognitive Psychology, 12(1), 97-136.",
+"Wells, G. L., & Bradfield, A. L. (1998). “Good, you identified the suspect”: feedback to eyewitnesses distorts their reports of the witnessing experience. Journal of Applied Psychology, 83(3), 360-376.",
+"United States (2015). Executive Order 13707: Using behavioral science insights to better serve the American people."
+];
+$('refs').innerHTML=REFS.map(r=>`<p>${r.replace(/&/g,'&amp;')}</p>`).join('');
+
+/* ---------- início ---------- */
+const h=/^#s(\d+)$/.exec(location.hash||'');show(h?+h[1]-1:0);
+})();
+</script>
+
+</body>
+</html>
