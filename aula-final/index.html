@@ -275,6 +275,25 @@ button{font:inherit;color:inherit;cursor:pointer}
   input[type=range]{min-height:36px;width:100%}
   input[type=checkbox],input[type=radio]{width:20px;height:20px}
 }
+
+/* ---- revisão 4 ---- */
+.votes{gap:.22em} .pick{gap:.28em} .pick button{padding:.38em .75em}
+#rc-pick button{font-size:.76em;padding:.38em .7em} #rc-txt{font-size:.9em}
+.vs{height:9em}
+.vi{position:absolute;width:1.55em;height:1.55em;min-height:0;min-width:0;border:0;padding:0;border-radius:50%;cursor:pointer}
+.vi.s{border-radius:.12em}
+.arena .msg{font-size:.95em}
+.item em.pc{font-style:normal;font-weight:600;color:var(--accent);font-size:.82em;letter-spacing:.05em;text-transform:uppercase;margin-right:.3em}
+.item span{display:block;font-size:.76em}
+.verd{display:inline-block;font-family:var(--display);font-weight:600;font-size:1.5em;line-height:1.1;padding:.15em .5em;border-radius:.3em;background:var(--accent-soft);color:var(--accent)}
+.verd.p{background:var(--warm-soft);color:var(--warm)} .verd.f{background:var(--sunk);color:var(--alvo)}
+.rg{display:grid;gap:.3em}
+.rg>div{display:grid;grid-template-columns:3.2em minmax(0,1fr) minmax(0,1.35fr);gap:.8em;align-items:start;border:1px solid var(--line);border-left:.35em solid var(--accent);border-radius:.4em;padding:.38em .7em;background:var(--surface);font-size:.74em}
+.rg>div.hd{border:0;border-left:.35em solid transparent;background:none;padding:0 .7em;font-size:.6em;grid-template-columns:3.9em minmax(0,1fr) minmax(0,1.35fr);gap:.98em;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.rg small{font-weight:600;color:var(--muted)} .rg em{font-style:normal;color:var(--muted)}
+.gmt{display:grid;gap:.5em}
+.gmt .nome{font-family:var(--display);font-weight:600;font-size:1.5em;line-height:1.15}
+@media (max-width:760px){ .rg>div{grid-template-columns:1fr;gap:.25em} .rg>div.hd{display:none} .vs{height:15em} .vi{width:1.7em;height:1.7em} }
 </style>
 
 </head>
@@ -342,48 +361,37 @@ button{font:inherit;color:inherit;cursor:pointer}
   <div class="bd mid">
     <p class="lede">Para assistir com uma pergunta em mente: prestar atenção é só destacar o que interessa, ou também é filtrar o resto?</p>
     <a class="vid" href="https://youtu.be/qKJv4S5peJQ" target="_blank" rel="noopener"><i></i><span><b>What happens in your brain when you pay attention?</b><span>Mehdi Ordikhani-Seyedlar · TED · 6:32 · legenda em português</span><u>youtu.be/qKJv4S5peJQ</u></span></a>
-    <p class="note">O vídeo abre em outra aba. Depois dele, a turma vê a tarefa clássica do laboratório em câmera lenta.</p>
+    <p class="note">O vídeo abre em outra aba. Depois dele, a turma faz uma tarefa clássica de laboratório.</p>
   </div>
   <p class="src">Palestra TED publicada em 2017. Título, canal, duração e legendas conferidos em 26/11/2026.</p>
 </section>
 
 
-<section class="sl" id="sec-lab" data-t="No laboratório: a pista de Posner">
-  <header><span class="eyebrow">Campo 1 · laboratório</span><h2>A atenção chega antes dos olhos</h2></header>
+<section class="sl" id="sec-lab" data-t="No laboratório: busca visual">
+  <header><span class="eyebrow">Campo 1 · laboratório</span><h2>Busca visual: achar um alvo entre distratores</h2></header>
   <div class="bd"><div class="bench">
     <div class="stage">
-      <div class="arena" id="ps-arena" style="height:9em">
-        <div class="ps" style="cursor:default"><div class="ps-box" id="ps-l"></div><div class="ps-fix">+</div><div class="ps-box" id="ps-r"></div></div>
-        <div class="spot" id="ps-spot"></div>
-      </div>
-      <div class="ctl">
-        <div><span>A caixa que pisca (pista):</span><div class="seg" id="ps-cue" role="group" aria-label="Lado da pista"></div></div>
-        <div><span>Onde o ponto aparece (alvo):</span><div class="seg" id="ps-tgt" role="group" aria-label="Lado do alvo"></div></div>
-        <div><button class="btn primary" id="ps-run">Rodar em câmera lenta</button><span class="progress" id="ps-prog">O círculo claro representa o foco da atenção. Os olhos ficam no +.</span></div>
-      </div>
+      <div class="arena vs" id="vs-arena"></div>
+      <div style="display:flex;gap:.6em;align-items:center;flex-wrap:wrap"><button class="btn primary" id="vs-go">Começar</button><span class="progress" id="vs-prog">12 telas: em metade basta a cor; na outra, é preciso juntar cor e forma.</span></div>
     </div>
     <div class="read">
-      <h3>Tempo até detectar o ponto</h3>
-      <div class="meter" id="ps-meter">
-        <div class="m ok"><span>Pista válida: o ponto surge onde a atenção já está</span><div class="track"><div class="fill" id="ps-mv" style="width:0"></div></div></div>
-        <div class="m"><span>Pista inválida: a atenção precisa atravessar a tela</span><div class="track"><div class="fill" id="ps-mi" style="width:0"></div></div></div>
-      </div>
-      <p class="note" data-step>Com uma tarefa tão simples, o laboratório mede algo invisível: o deslocamento da atenção sem mover os olhos. É esse tipo de medida que os outros campos usam.</p>
+      <div class="chart" id="vs-chart"></div>
+      <p class="note" id="vs-txt">Tempos medidos agora, tela a tela.</p>
+      <div class="card strong" data-step><span style="font-size:.82em">Só cor: o tempo quase não cresce com o número de itens. Cor e forma: cada item a mais custa tempo, porque a atenção passa por cada um para juntar as duas características.</span></div>
     </div>
   </div></div>
-  <p class="src">Paradigma de Posner (1980), Quarterly Journal of Experimental Psychology, 32(1), 3-25. Animação esquemática em câmera lenta: as barras mostram a direção do efeito, sem valores.</p>
+  <p class="src">Tarefa e teoria da integração de características: Treisman &amp; Gelade (1980), Cognitive Psychology, 12(1), 97-136. Versão reduzida; os tempos incluem o movimento até o toque. Quem abriu a aula no celular pode medir o próprio tempo.</p>
 </section>
 
 <section class="sl" data-t="Três redes de atenção">
   <header><span class="eyebrow">Pesquisa básica</span><h2>Do tempo de reação às redes do cérebro</h2></header>
   <div class="bd">
-    <p class="lede">A mesma lógica de tarefas simples permitiu separar três funções da atenção e associá-las a redes distintas.</p>
+    <p class="lede">Tarefas simples como essa permitiram separar três funções da atenção e associá-las a redes distintas.</p>
     <div class="cards c3">
       <div class="card" data-step><small>REDE 1</small><b class="k">Alerta</b><span>Ficar pronto para o que vem.</span><span class="note">Tronco encefálico (locus coeruleus), com regiões frontais e parietais.</span></div>
-      <div class="card soft" data-step><small>REDE 2</small><b class="k">Orientação</b><span>Selecionar onde e o quê. É o que a tarefa das caixas mede.</span><span class="note">Regiões parietais e campos oculares frontais.</span></div>
+      <div class="card soft" data-step><small>REDE 2</small><b class="k">Orientação</b><span>Selecionar onde e o quê. É o que a busca visual exige.</span><span class="note">Regiões parietais e campos oculares frontais.</span></div>
       <div class="card" data-step><small>REDE 3</small><b class="k">Controle executivo</b><span>Resolver o conflito entre respostas, como no Stroop.</span><span class="note">Cíngulo anterior e córtex pré-frontal.</span></div>
     </div>
-    <p class="note" data-step>Ninguém fez essa pesquisa pensando em um aplicativo ou em uma lei. É ela que sustenta o que vem a seguir.</p>
   </div>
   <p class="src">Posner &amp; Petersen (1990), Annual Review of Neuroscience, 13, 25-42; Petersen &amp; Posner (2012), Annual Review of Neuroscience, 35, 73-89. Resumo simplificado.</p>
 </section>
@@ -401,45 +409,28 @@ button{font:inherit;color:inherit;cursor:pointer}
     </div>
     <div class="read">
       <p class="lede">Antes de clicar: o viva-voz resolve?</p>
-      <div class="card strong" data-step><span>A limitação é da atenção: o problema não está nas mãos.</span></div>
+      <div class="card strong" data-step><span>Com viva-voz o efeito é o mesmo: o limite está na atenção dividida entre a conversa e a pista.</span></div>
       <div class="card" data-step><small>UTILIDADE</small><span>Pesquisa de laboratório que informa regras de trânsito e campanhas de segurança.</span></div>
     </div>
   </div></div>
   <p class="src">Strayer &amp; Johnston (2001), Psychological Science, 12(6), 462-466. A barra mostra a razão relatada (o dobro), sem os valores absolutos.</p>
 </section>
 
+
 <section class="sl" data-t="Neurofilosofia">
-  <header><span class="eyebrow">Filosofia</span><h2>Neurofilosofia</h2></header>
-  <div class="bd"><div class="bench">
-    <div class="cards">
-      <div class="card" data-step><b class="k">O que é perceber?</b><span>Receber o mundo ou construir uma hipótese sobre ele?</span></div>
-      <div class="card" data-step><b class="k">O que é lembrar?</b><span>Recuperar um registro ou reconstruir o passado?</span></div>
-      <div class="card" data-step><b class="k">O que é decidir?</b><span>Quem escolhe quando a escolha é rápida e automática?</span></div>
+  <header><span class="eyebrow">Filosofia e neurociência</span><h2>Neurofilosofia: três pontos de contato</h2></header>
+  <div class="bd">
+    <div class="cards c3" style="font-size:.9em">
+      <div class="card" data-step><small>PERCEPÇÃO</small><b class="k">Percepção como previsão</b><span>Clark (2013), filósofo, organiza achados da neurociência na hipótese do cérebro preditivo: perceber é combinar o sinal dos sentidos com uma previsão. A hipótese orienta novos experimentos.</span></div>
+      <div class="card" data-step><small>MEMÓRIA</small><b class="k">Lembrar e imaginar</b><span>Schacter &amp; Addis (2007): lembrar o passado e imaginar o futuro usam processos psicológicos e neurais em grande parte comuns. O dado muda a discussão sobre o que é uma lembrança fiel.</span></div>
+      <div class="card" data-step><small>DECISÃO</small><b class="k">Intenção e atividade cerebral</b><span>Libet et al. (1983): a atividade cerebral começa cerca de 350 ms antes da intenção relatada. Schurger et al. (2012) leem o mesmo sinal como flutuação espontânea. O debate é sobre o conceito de decisão e se apoia em dados.</span></div>
     </div>
-    <div class="read">
-      <div class="card strong"><small>PATRICIA CHURCHLAND, 1986</small><span style="font-size:1em">Filosofia da mente e neurociência precisam uma da outra.</span></div>
+    <div class="bench eq" style="margin-top:.8em">
+      <div class="card strong"><small>PATRICIA CHURCHLAND, 1986</small><span>Coevolução: as teorias da psicologia e as da neurociência se corrigem umas às outras.</span></div>
       <a class="vid" href="https://youtu.be/b0EN_e3Y-bk" target="_blank" rel="noopener"><i></i><span><b>What is neurophilosophy?</b><span>Patricia Churchland · 1:52 · em inglês</span><u>youtu.be/b0EN_e3Y-bk</u></span></a>
     </div>
-  </div></div>
-  <p class="src">Churchland (1986), Neurophilosophy. A frase resume o argumento do livro; não é citação.</p>
-</section>
-
-<section class="sl" data-t="O achado se repete? Vale para quem?">
-  <header><span class="eyebrow">Filosofia da ciência · dados</span><h2>Perguntas que a área faz a si mesma</h2></header>
-  <div class="bd"><div class="bench eq">
-    <div class="stage">
-      <h3>O achado se repete? 100 estudos refeitos</h3>
-      <div class="seg" id="rp-seg" role="group" aria-label="Originais ou replicações"></div>
-      <div class="dots" id="rp-dots" aria-hidden="true"></div>
-      <p class="note" id="rp-txt"></p>
-    </div>
-    <div class="read">
-      <div class="stage" data-step><h3>Vale para quem?</h3><div class="bars" id="wd-bars"></div>
-        <p class="note">Quase todas as amostras vêm de países onde vive uma pequena parte da população mundial.</p></div>
-      <div class="card" data-step><b class="k">A imagem mostra o processo?</b><span>Uma região ativa não prova que um processo ocorreu: a mesma região participa de vários.</span></div>
-    </div>
-  </div></div>
-  <p class="src">Open Science Collaboration (2015), Science, 349(6251); Henrich, Heine &amp; Norenzayan (2010), com dados de Arnett (2008); Poldrack (2006), Trends in Cognitive Sciences, 10(2), 59-63.</p>
+  </div>
+  <p class="src">Churchland (1986), Neurophilosophy; Clark (2013), Behavioral and Brain Sciences, 36(3); Schacter &amp; Addis (2007), Phil. Trans. R. Soc. B, 362(1481); Libet et al. (1983), Brain, 106(3); Schurger et al. (2012), PNAS, 109(42).</p>
 </section>
 
 <section class="sl inv" data-t="Parte 2: campos de atuação">
@@ -507,14 +498,14 @@ button{font:inherit;color:inherit;cursor:pointer}
       <div class="card" data-step><small>FUNÇÕES EXECUTIVAS</small><span>Estratégias metacognitivas</span></div>
       <div class="card" data-step><small>COGNIÇÃO SOCIAL</small><span>Treino de comunicação social</span></div>
     </div>
-    <div class="card strong" data-step><span>Cada cartão é um processo estudado neste semestre. Os dois slides seguintes mostram como dois deles funcionam.</span></div>
+    <div class="card strong" data-step><span>Cada cartão é um processo estudado neste semestre. Os próximos slides mostram dois procedimentos e um protocolo completo.</span></div>
   </div>
   <p class="src">Cicerone et al. (2019), Archives of Physical Medicine and Rehabilitation, 100(8), 1515-1533 (121 estudos de 2009 a 2014); Baddeley &amp; Wilson (1994).</p>
 </section>
 
 
 <section class="sl" data-t="Reabilitação: negligência e treino de varredura">
-  <header><span class="eyebrow">Campo 3 · hospital e clínica</span><h2>Quando metade do mundo some</h2></header>
+  <header><span class="eyebrow">Campo 3 · hospital e clínica</span><h2>Negligência unilateral e treino de varredura</h2></header>
   <div class="bd"><div class="bench">
     <div class="stage">
       <p class="note">Tarefa: marcar todas as estrelas da folha.</p>
@@ -527,12 +518,12 @@ button{font:inherit;color:inherit;cursor:pointer}
       <div class="card" data-step><small>UTILIDADE</small><span>Voltar a ler, a se vestir e a comer o que está no lado esquerdo do prato.</span></div>
     </div>
   </div></div>
-  <p class="src">Treino de varredura visual para negligência: padrão de prática em Cicerone et al. (2019). Ilustração esquemática; não são dados de pacientes.</p>
+  <p class="src">Weinberg et al. (1977): ensaio com 57 pacientes; padrão de prática em Cicerone et al. (2019). Folha esquemática, sem dados de pacientes.</p>
 </section>
 
 
 <section class="sl" data-t="Reabilitação: aprendizagem sem erro">
-  <header><span class="eyebrow">Campo 3 · hospital e clínica</span><h2>Para quem tem amnésia, errar atrapalha</h2></header>
+  <header><span class="eyebrow">Campo 3 · hospital e clínica</span><h2>Aprendizagem sem erro na amnésia</h2></header>
   <div class="bd"><div class="bench">
     <div class="stage">
       <div class="seg" id="er-seg" role="group" aria-label="Método de ensino"></div>
@@ -548,8 +539,25 @@ button{font:inherit;color:inherit;cursor:pointer}
   <p class="src">Baddeley &amp; Wilson (1994), Neuropsychologia, 32(1), 53-68. Diálogo inventado para ilustrar a lógica da tarefa; o resultado do estudo é que o método sem erro levou a melhor aprendizagem.</p>
 </section>
 
+
+<section class="sl" data-t="Reabilitação: um protocolo (Goal Management Training)">
+  <header><span class="eyebrow">Campo 3 · hospital e clínica · um protocolo</span><h2>Um protocolo: Goal Management Training</h2></header>
+  <div class="bd"><div class="bench">
+    <div class="stage">
+      <div class="ctl"><div><span>Sessão:</span><div class="seg" id="gm-seg" role="group" aria-label="Sessão do protocolo"></div></div></div>
+      <div class="gmt"><div class="nome" id="gm-nome"></div><p id="gm-obj"></p><div><span class="tag" id="gm-proc"></span></div></div>
+    </div>
+    <div class="read">
+      <p class="note">Sete sessões para funções executivas: para quem, depois da lesão, começa uma tarefa e se perde no meio (esquece a meta, pula etapas, não confere o resultado).</p>
+      <div class="card" data-step><small>EVIDÊNCIA, 2000</small><span>Pacientes com traumatismo craniano sorteados entre o protocolo e um treino motor: só o protocolo melhorou tarefas de papel e lápis parecidas com as do cotidiano.</span></div>
+      <div class="card" data-step><small>EVIDÊNCIA, 2011</small><span>19 pessoas com lesão frontal: ganho em atenção sustentada e em um teste de planejamento; sem efeito nos questionários de autorrelato.</span></div>
+    </div>
+  </div></div>
+  <p class="src">Levine et al. (2000), JINS, 6(3); Levine et al. (2011), Frontiers in Human Neuroscience, 5, 9 (sessões: tabela 2). O rótulo de processo em cada sessão é leitura desta aula.</p>
+</section>
+
 <section class="sl" data-t="Reabilitação: treinar não é transferir">
-  <header><span class="eyebrow">Campo 3 · hospital e clínica</span><h2>O limite: treinar não é transferir</h2></header>
+  <header><span class="eyebrow">Campo 3 · hospital e clínica</span><h2>Limite: o ganho do treino transfere pouco</h2></header>
   <div class="bd"><div class="bench">
     <div class="stage">
       <h3>“Treino cerebral”: onde se procura o ganho?</h3>
@@ -563,6 +571,31 @@ button{font:inherit;color:inherit;cursor:pointer}
     </div>
   </div></div>
   <p class="src">Simons et al. (2016), Psychological Science in the Public Interest, 17(3), 103-186; Federal Trade Commission (2016). A barra ilustra a ordem descrita na revisão, sem valor numérico.</p>
+</section>
+
+
+<section class="sl" data-t="Reserva cognitiva: matéria e vídeo da BBC">
+  <header><span class="eyebrow">Campo 3 · antes da lesão</span><h2>Reserva cognitiva: a mesma lesão, sintomas diferentes</h2></header>
+  <div class="bd mid">
+    <p class="lede">Tarefa para a leitura: anotar o que a matéria afirma. No slide seguinte, a turma decide o que os estudos sustentam.</p>
+    <a class="vid" href="https://www.bbc.com/portuguese/internacional-61284871" target="_blank" rel="noopener"><i></i><span><b>O que é reserva cognitiva, que deve ser fortalecida para proteger o cérebro de doenças</b><span>BBC News Brasil · matéria de 30/04/2022 · leitura de 7 min</span><u>bbc.com/portuguese/internacional-61284871</u></span></a>
+    <a class="vid" href="https://www.youtube.com/watch?v=t4mjz6k9Wrc" target="_blank" rel="noopener"><i></i><span><b>O que é reserva cognitiva e como ajuda a proteger o cérebro</b><span>BBC News Brasil · vídeo no YouTube</span><u>youtube.com/watch?v=t4mjz6k9Wrc</u></span></a>
+  </div>
+  <p class="src">Os dois links abrem em outra aba. Títulos conferidos em 26/11/2026.</p>
+</section>
+
+<section class="sl" data-t="Reserva cognitiva: o que os estudos sustentam">
+  <header><span class="eyebrow">Campo 3 · leitura crítica</span><h2>O que a matéria afirma e o que os estudos mostram</h2></header>
+  <div class="bd"><div class="bench eq">
+    <div class="read"><p class="note">Antes de clicar, a turma aposta: a afirmação se sustenta?</p><div class="pick" id="rc-pick"></div></div>
+    <div class="read">
+      <div><span class="verd" id="rc-v"></span></div>
+      <p id="rc-txt"></p>
+      <p class="note" id="rc-ref"></p>
+      <div class="card strong" data-step><span style="font-size:.9em">Origem do conceito e estudos centrais: bem relatados. Conselhos práticos: apoiados em estudos observacionais (associação) e em poucos ensaios, com efeito pequeno.</span></div>
+    </div>
+  </div></div>
+  <p class="src">Afirmações resumidas da matéria da BBC News Brasil (30/04/2022). Resultados conferidos nos resumos dos estudos; a classificação é leitura desta aula.</p>
 </section>
 
 <section class="sl ask" id="sec-just" data-t="Recuperação: o filme do acidente">
@@ -586,39 +619,40 @@ button{font:inherit;color:inherit;cursor:pointer}
   <p class="src">Loftus &amp; Palmer (1974), Journal of Verbal Learning and Verbal Behavior, 13(5), 585-589. Experimento 1: 45 estudantes. Experimento 2: 150, com 50 por grupo.</p>
 </section>
 
+
 <section class="sl" data-t="Da pesquisa à norma">
-  <header><span class="eyebrow">Campo 4 · sistema de justiça</span><h2>Da pesquisa à norma</h2></header>
+  <header><span class="eyebrow">Campo 4 · sistema de justiça</span><h2>Da pesquisa sobre memória à norma</h2></header>
   <div class="bd">
-    <div class="tl">
-      <div class="card"><b class="y">1974</b><small>PESQUISA</small><span>A pergunta altera a lembrança</span></div>
-      <div class="card" data-step><b class="y">2015</b><small>SÍNTESE</small><span>Relatório coordenado por Lilian Stein para o Ministério da Justiça</span></div>
-      <div class="card" data-step><b class="y">2020</b><small>TRIBUNAL</small><span>STJ: o rito do reconhecimento é obrigatório</span></div>
-      <div class="card soft" data-step><b class="y">2022</b><small>NORMA</small><span>Resolução 484 do CNJ</span></div>
+    <p class="note" style="font-size:.9em">Reconhecer um suspeito é um teste de memória. A lembrança é reconstruída a cada recuperação e incorpora informação recebida depois do fato; por isso a forma de aplicar o teste altera o resultado.</p>
+    <div class="tl" style="font-size:.86em">
+      <div class="card"><b class="y">1974</b><small>PESQUISA</small><span>Loftus &amp; Palmer: o verbo da pergunta mudou a velocidade lembrada e criou a lembrança de vidro quebrado.</span></div>
+      <div class="card" data-step><b class="y">2015</b><small>SÍNTESE</small><span>Relatório de Lilian Stein para o Ministério da Justiça reúne a pesquisa sobre memória aplicada a reconhecimentos e depoimentos.</span></div>
+      <div class="card" data-step><b class="y">2020</b><small>TRIBUNAL</small><span>STJ, HC 598.886: o procedimento legal do reconhecimento deixa de ser tratado como mera recomendação.</span></div>
+      <div class="card soft" data-step><b class="y">2022</b><small>NORMA</small><span>Resolução 484 do CNJ: regras nacionais; o juiz deve considerar a “falibilidade da memória humana”.</span></div>
     </div>
     <div class="bench eq">
-      <div class="card strong" data-step><div class="big" style="color:var(--inv-fg)">69%</div><span>das 375 exonerações por DNA nos EUA tinham reconhecimento equivocado.</span></div>
+      <div class="card strong" data-step><span><b style="font-family:var(--display);font-size:1.8em">69%</b> das 375 exonerações por DNA nos EUA tinham reconhecimento equivocado.</span></div>
       <a class="vid" href="https://youtu.be/WWvI2XIByBY" target="_blank" rel="noopener"><i></i><span><b>A memória não é uma filmadora</b><span>Lilian Stein · canal DIPSIN · 5:08 · em português</span><u>youtu.be/WWvI2XIByBY</u></span></a>
     </div>
   </div>
-  <p class="src">Stein (coord.) (2015); STJ, HC 598.886/SC (2020); CNJ (2022); Innocence Project (1989-2020).</p>
+  <p class="src">Loftus &amp; Palmer (1974); Stein (coord.) (2015); STJ, HC 598.886/SC (2020); CNJ, Resolução nº 484 (2022), art. 11; Innocence Project (1989-2020).</p>
 </section>
 
 
-<section class="sl" data-t="Justiça: o reconhecimento, com e sem as regras">
-  <header><span class="eyebrow">Campo 4 · sistema de justiça</span><h2>O mesmo reconhecimento, com e sem as regras</h2></header>
-  <div class="bd"><div class="bench eq">
-    <div class="stage">
-      <div class="lineup" id="lu-fig"></div>
-      <div class="big" id="lu-big" style="font-size:2.2em"></div>
-      <p class="note" id="lu-txt"></p>
-      <div style="display:flex;gap:.5em;flex-wrap:wrap"><button class="btn" id="lu-off">Sem as regras</button><button class="btn primary" id="lu-on">Com a Resolução 484</button></div>
+<section class="sl" data-t="Justiça: o que cada regra protege na memória">
+  <header><span class="eyebrow">Campo 4 · sistema de justiça</span><h2>O que cada regra protege na memória</h2></header>
+  <div class="bd">
+    <div class="rg">
+      <div class="hd"><span>Art.</span><span>Regra da Resolução 484</span><span>O que a pesquisa sobre memória mostra</span></div>
+      <div><small>art. 6º</small><span>Antes de tudo, a testemunha descreve a pessoa com as próprias palavras.</span><span data-step>Recordação livre primeiro: a lembrança fica registrada antes de qualquer rosto ser mostrado. <em>Wells et al. (2020)</em></span></div>
+      <div><small>art. 7º</small><span>Aviso: o autor do crime pode não estar entre as pessoas.</span><span data-step>Sem o aviso, a testemunha tende a apontar quem mais se parece com a lembrança, mesmo quando o autor está ausente. <em>Wells (1984); Malpass &amp; Devine (1981)</em></span></div>
+      <div><small>art. 8º</small><span>O suspeito aparece ao lado de 4 pessoas parecidas com ele.</span><span data-step>Se só o suspeito corresponde à descrição, a escolha deixa de depender da memória. <em>Wells et al. (2020)</em></span></div>
+      <div><small>art. 9º</small><span>Ninguém comenta a escolha da testemunha.</span><span data-step>Um “isso, é ele” aumenta a certeza e muda o relato do que a testemunha diz ter visto. <em>Wells &amp; Bradfield (1998)</em></span></div>
+      <div><small>art. 5º</small><span>Tudo é gravado, inclusive o grau de certeza.</span><span data-step>A certeza declarada no primeiro teste informa sobre a precisão; a certeza declarada depois já foi contaminada. <em>Wixted &amp; Wells (2017)</em></span></div>
+      <div><small>art. 2º</small><span>O reconhecimento é feito uma única vez.</span><span data-step>O primeiro teste altera a memória: no segundo, o rosto já é familiar por ter sido visto no primeiro. <em>Wells et al. (2020)</em></span></div>
     </div>
-    <div class="read">
-      <div class="proc" id="lu-proc"></div>
-      <div class="card strong" data-step><span>O juiz deve atentar à “falibilidade da memória humana” (art. 11).</span></div>
-    </div>
-  </div></div>
-  <p class="src">CNJ, Resolução nº 484, de 19/12/2022 (arts. 2º, 5º a 9º e 11). As cenas sem regra são ilustrações do que cada artigo busca evitar. Sobre o comentário após a escolha: Wells &amp; Bradfield (1998), Journal of Applied Psychology, 83(3), 360-376.</p>
+  </div>
+  <p class="src">CNJ, Resolução nº 484/2022 (arts. 2º e 5º a 9º). Estudos completos nas referências. A correspondência entre artigo e estudo é leitura desta aula.</p>
 </section>
 
 <section class="sl" id="sec-gov" data-t="Sunstein e a arquitetura de escolha">
@@ -700,7 +734,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 
 <section class="sl ask" id="sec-dados" data-t="Campo 6: dados e decisão">
-  <div class="center"><span class="eyebrow">Campo 6 · dados e decisão</span><h2>Um gráfico também é um estímulo. Quem decide com ele tem atenção e memória limitadas.</h2><p>Nos próximos slides, os números são reais e não mudam. Muda o que a turma conclui.</p></div>
+  <div class="center"><span class="eyebrow">Campo 6 · dados e decisão</span><h2>Um gráfico também é um estímulo. Quem decide com ele tem atenção e memória limitadas.</h2><p>Os números dos próximos slides são reais (painel do CNJ). A turma compara o que conclui em cada forma de mostrá-los.</p></div>
 </section>
 
 <section class="sl" data-t="Dados: a mesma informação em três formas">
@@ -761,56 +795,27 @@ button{font:inherit;color:inherit;cursor:pointer}
   <p class="src">CNJ, Painel de Inspeções no Socioeducativo (Cniups), 5º bimestre de 2026, consultado em 19/11/2026. Números reais; redesenho didático do professor. Dados de Alagoas e São Paulo obtidos com o filtro de UF do painel.</p>
 </section>
 
-<section class="sl" data-t="Inferência: queda real ou erro de registro?">
-  <header><span class="eyebrow">Campo 6 · inferência</span><h2>O que aconteceu no 2º bimestre de 2025?</h2></header>
-  <div class="bd"><div class="bench">
-    <div class="stage">
-      <div class="seg" id="un-seg" role="group" aria-label="Tratamento do valor suspeito"></div>
-      <div class="chart" id="un-chart"></div>
-    </div>
-    <div class="read">
-      <p class="lede">Unidades com regimento interno. Antes de trocar a versão: o que a turma conclui?</p>
-      <p id="un-txt"></p>
-      <div class="card strong" data-step><span>Antes de inferir uma causa, perguntar de onde veio o dado. Um gráfico que não avisa convida a explicar o que não aconteceu.</span></div>
-    </div>
-  </div></div>
-  <p class="src">CNJ, Painel de Inspeções no Socioeducativo (Cniups), 5º bimestre de 2026, consultado em 19/11/2026. Números reais; redesenho didático do professor. O painel não informa quantas unidades foram inspecionadas em cada bimestre.</p>
-</section>
-
 <section class="sl" data-t="Inferência: diferença real ou acaso?">
   <header><span class="eyebrow">Campo 6 · inferência</span><h2>Qual das duas escolas é melhor?</h2></header>
   <div class="bd"><div class="bench">
     <div class="stage">
-      <div class="ctl"><div><span>Alunos avaliados em cada escola:</span><div class="seg" id="if-n" role="group" aria-label="Tamanho da amostra"></div></div></div>
+      <div class="ctl">
+        <div><span>Alunos por escola:</span><div class="seg" id="if-n" role="group" aria-label="Tamanho da amostra"></div></div>
+        <div><span>Diferença verdadeira:</span><div class="seg" id="if-d" role="group" aria-label="Diferença verdadeira"></div></div>
+        <div><span>Mostrar:</span><div class="seg" id="if-m" role="group" aria-label="Margem de erro"></div></div>
+      </div>
       <div class="chart" id="if-chart"></div>
-      <div style="display:flex;gap:.6em;align-items:center;flex-wrap:wrap"><button class="btn primary" id="if-go">Avaliar outra turma</button><button class="btn" id="if-10">Repetir 20 vezes</button><span class="tally" id="if-tally"></span></div>
+      <div style="display:flex;gap:.6em;align-items:center;flex-wrap:wrap"><button class="btn primary" id="if-go">Avaliar outra turma</button><button class="btn" id="if-10">Repetir 20 vezes</button></div>
     </div>
     <div class="read">
-      <div class="big" id="if-big" style="font-size:2em"></div>
-      <p id="if-txt"></p>
-      <div class="card strong" data-step><span>As duas escolas são iguais. A simulação sorteia os alunos de uma mesma população; toda a diferença que apareceu é acaso.</span></div>
-      <div class="card" data-step><span>É o caso de Alagoas no slide anterior: com 9 adolescentes em um indicador, um caso a mais muda bastante o percentual.</span></div>
+      <div class="big" id="if-big" style="font-size:1.7em"></div>
+      <p id="if-txt" style="font-size:.92em"></p>
+      <p class="note tally" id="if-tally"></p>
+      <div class="card" data-step><small>INTUIÇÃO</small><span style="font-size:.9em">Diante de duas médias diferentes, a tendência é procurar uma causa e confiar em amostras pequenas.</span></div>
+      <div class="card strong" data-step><small>CONTROLE DO ACASO</small><span style="font-size:.9em">Amostra maior; margem de erro em cada média; grupo de comparação formado por sorteio.</span></div>
     </div>
   </div></div>
-  <p class="src">Simulação feita na hora: notas sorteadas de uma distribuição normal com média 250 e desvio padrão 50, igual para as duas escolas.</p>
-</section>
-
-<section class="sl" data-t="Minha pesquisa: o gráfico muda a inferência e a decisão">
-  <header><span class="eyebrow">Campo 6 · minha pesquisa</span><h2>O mesmo dado em quatro gráficos</h2></header>
-  <div class="bd"><div class="bench">
-    <div class="stage">
-      <div class="seg" id="ev-seg" role="group" aria-label="Visualização mostrada"></div>
-      <p class="note" id="ev-desc"></p>
-      <div class="cards c2" style="gap:1.2em"><div class="read"><h3>Como explicam a desigualdade</h3><div class="bars" id="ev-at"></div></div>
-      <div class="read"><h3>Que ação propõem</h3><div class="bars" id="ev-ac"></div></div></div>
-    </div>
-    <div class="read">
-      <p class="lede" id="ev-txt"></p>
-      <div class="card strong" data-step><span>Só nomear os grupos, com o gráfico idêntico, fez desaparecer a explicação pelo indivíduo.</span></div>
-      <div class="card" data-step><span>Mais complexidade, menos ação concreta. O mapa foi o preferido (6 de 8 respostas) e o que menos gerou proposta.</span></div>
-    </div>
-  </div></div>
-  <p class="src">Estudo do professor com 25 leitores não especialistas em Maceió, que responderam por escrito a quatro visualizações do mesmo dado do SAEB (5º ano, Língua Portuguesa). Manuscrito em preparação; percentuais sobre 25 participantes (24 no mapa).</p>
+  <p class="src">Simulação feita na hora: notas de distribuição normal (desvio padrão 50); margem de 2 erros padrão. Intuição: Tversky &amp; Kahneman (1971).</p>
 </section>
 
 
@@ -907,23 +912,23 @@ document.addEventListener('keydown',e=>{
   $('v-reset').onclick=()=>{['v1','v2'].forEach(g=>{N[g].fill(0);draw(g)})};
 })();
 
-/* ---------- replicação e WEIRD ---------- */
-seg($('rp-seg'),['Estudos originais','Replicações'],i=>{const n=i?36:97;dots($('rp-dots'),n);
-  $('rp-txt').textContent=i?'36% das replicações tiveram resultado estatisticamente significativo, com efeitos de metade do tamanho.':'97% dos estudos originais tinham resultado estatisticamente significativo.'});
-bars($('wd-bars'),[{l:'Parcela das amostras',v:96,c:'hi'},{l:'Parcela da população mundial',v:12,c:'warm'}],100,0,'%');
-
 /* ---------- prints ---------- */
 (function(){
   const X=[
-    {n:'YouTube',t:'YouTube: a próxima escolha já vem pronta',img:'youtube.jpg',m:[[985,330],[712,700],[1205,150]],
-     it:[['Sugestões já ordenadas','Menos alternativas para comparar.'],['Reprodução automática','Com 76 usuários da Netflix, desligá-la reduziu o tempo diário de uso.'],['Miniatura e duração','Reconhecidas de relance, sem leitura.']],
-     src:'Captura da página pública em 26/11/2026. Schaffner et al. (2025), estudo feito na Netflix.'},
-    {n:'Netflix',t:'Netflix: decidir em poucos segundos',img:'netflix_genre.jpg',m:[[130,775]],
-     it:[['Fileiras curtas, selo de cor','A busca visual já vem organizada.'],['60 a 90 segundos','de escolha antes de o assinante perder o interesse.',1],['Cerca de 80%','das horas assistidas vêm de recomendações.',1]],
+    {n:'YouTube',t:'YouTube: três decisões de tela e o que as sustenta',img:'youtube.jpg',m:[[985,330],[712,700],[1205,150]],
+     it:[['Sugestões já ordenadas','<em class="pc">Princípio</em>o tempo de escolha cresce com o número de alternativas (Hick, 1952; Hyman, 1953). A lista pronta reduz a comparação.'],
+         ['Reprodução automática ligada','<em class="pc">Princípio</em>regra padrão: o que já vem escolhido tende a ficar (Johnson &amp; Goldstein, 2003). <em class="pc">Evidência</em>com 76 usuários da Netflix, desligá-la reduziu o tempo diário de uso (Schaffner et al., 2025).'],
+         ['Miniatura com imagem e duração','<em class="pc">Princípio</em>cor e forma são detectadas sem exame item a item (Treisman &amp; Gelade, 1980): a miniatura é achada antes de o título ser lido.']],
+     src:'Captura da página pública em 26/11/2026. O estudo de Schaffner et al. (2025) foi feito na Netflix. A ligação entre cada decisão e o princípio é leitura desta aula.'},
+    {n:'Netflix',t:'Netflix: a tela é desenhada para uma atenção curta',img:'netflix_genre.jpg',m:[[130,775]],
+     it:[['Fileiras por gênero, selo de cor','<em class="pc">Princípio</em>agrupar reduz as alternativas de cada escolha (Hick-Hyman): primeiro a fileira, depois o título.'],
+         ['60 a 90 segundos','<em class="pc">Evidência</em>a empresa relata que o assinante perde o interesse depois desse tempo, tendo olhado de 10 a 20 títulos.',1],
+         ['Cerca de 80% das horas','<em class="pc">Evidência</em>vêm de recomendações e não de busca: a escolha se faz entre o que a tela mostra primeiro.',1]],
      src:'Captura em 26/11/2026. Gomez-Uribe & Hunt (2015): pesquisa interna da empresa, sem método descrito.'},
-    {n:'Instagram',t:'Instagram: nem toda opção tem o mesmo peso',img:'instagram.jpg',m:[[560,550]],
-     it:[['Duas opções, pesos diferentes','“Cadastre-se” é um botão cheio e colorido. “Entrar” é um texto pequeno logo abaixo.'],['No slide seguinte','a turma liga e desliga esse tipo de recurso em uma oferta fictícia.',1]],
-     src:'Captura em 26/11/2026.'},
+    {n:'Instagram',t:'Instagram: duas opções com pesos visuais diferentes',img:'instagram.jpg',m:[[560,550]],
+     it:[['“Cadastre-se” em botão cheio; “Entrar” em texto pequeno','<em class="pc">Princípio</em>um item de cor única é achado de imediato (Treisman &amp; Gelade, 1980) e um alvo maior é atingido mais rápido (Fitts, 1954).'],
+         ['No slide seguinte','a turma liga e desliga esse tipo de recurso em uma oferta fictícia.',1]],
+     src:'Captura em 26/11/2026. A ligação entre a decisão e os princípios é leitura desta aula.'},
   ];
   seg($('sh-seg'),X.map(x=>x.n),i=>{const x=X[i];$('sh-title').textContent=x.t;$('sh-src').textContent=x.src;
     $('sh-shot').innerHTML=`<img src="img/${x.img}" alt="Captura de tela: ${x.n}">`+x.m.map((p,k)=>`<span class="mk" style="left:${p[0]/14.4}%;top:${p[1]/9}%">${k+1}</span>`).join('');
@@ -1001,7 +1006,7 @@ seg($('ef-seg'),['Como publicado','Corrigido o viés de publicação'],i=>{const
 /* ---------- quadrante ---------- */
 (function(){
   const E=[
-    ['Posner (1980): como a atenção se desloca no espaço',['bohr'],'Busca entender o mecanismo, sem um uso em vista: básica pura.'],
+    ['Treisman & Gelade (1980): busca visual',['bohr'],'Busca entender o mecanismo, sem um uso em vista: básica pura.'],
     ['Strayer & Johnston (2001): conversar ao celular e dirigir',['pasteur'],'Pergunta sobre o mecanismo da atenção dividida, motivada por um problema de segurança: básica inspirada pelo uso.'],
     ['Teste de duas versões de um botão em um aplicativo',['edison'],'Quer saber qual versão funciona melhor, sem perguntar por quê: aplicada pura. (Exemplo genérico.)'],
     ['Loftus & Palmer (1974): a pergunta muda a lembrança',['bohr','pasteur'],'Para discutir: uma pergunta sobre como a memória funciona, feita com um filme de acidente de trânsito.'],
@@ -1014,22 +1019,39 @@ seg($('ef-seg'),['Como publicado','Corrigido o viés de publicação'],i=>{const
     $('q-txt').textContent=E[i][2]});
 })();
 
-/* ---------- Posner em câmera lenta ---------- */
+/* ---------- busca visual: tarefa real, tempos medidos na hora ---------- */
 (function(){
-  let cue=0,tgt=0,tm=[];const X=['21%','79%'],side=['l','r'];
-  const clr=()=>{tm.forEach(clearTimeout);tm=[]};
-  function reset(){clr();side.forEach(s=>{$('ps-'+s).innerHTML='';$('ps-'+s).classList.remove('cue')});$('ps-spot').style.left='50%'}
-  leave.push(reset);
-  seg($('ps-cue'),['Esquerda','Direita'],i=>{cue=i});
-  seg($('ps-tgt'),['Esquerda','Direita'],i=>{tgt=i});
-  $('ps-run').onclick=()=>{reset();const valid=cue===tgt;$('ps-prog').textContent='1. A caixa pisca.';
-    tm.push(setTimeout(()=>{$('ps-'+side[cue]).classList.add('cue');$('ps-spot').style.left=X[cue]},500));
-    tm.push(setTimeout(()=>{$('ps-'+side[cue]).classList.remove('cue');$('ps-prog').textContent='2. A atenção vai para lá, sem os olhos.'},1100));
-    tm.push(setTimeout(()=>{$('ps-'+side[tgt]).innerHTML='<i></i>';$('ps-prog').textContent=valid?'3. O ponto surge onde a atenção já está.':'3. O ponto surge do outro lado: a atenção precisa voltar.';
-      if(!valid)$('ps-spot').style.left=X[tgt]},1900));
-    tm.push(setTimeout(()=>{$(valid?'ps-mv':'ps-mi').style.width=valid?'35%':'80%';
-      $('ps-prog').textContent=valid?'Detectado: resposta mais rápida.':'Detectado: resposta mais lenta.'},valid?2200:2900));
-  };
+  const A=$('vs-arena'),RED='#D2382B',BLU='#2B6FD2';
+  const svg=(w,h,inner)=>`<svg viewBox="0 0 ${w} ${h}" role="img">${inner}</svg>`;
+  let plan=[],k=0,t0=0,res=[],tm=null;
+  const sh=a=>{for(let i=a.length-1;i>0;i--){const q=Math.floor(Math.random()*(i+1));[a[i],a[q]]=[a[q],a[i]]}return a};
+  const mk=()=>{const p=[];[0,1].forEach(c=>[6,24].forEach(n=>{for(let i=0;i<3;i++)p.push({c,n})}));return sh(p)};
+  const med=(c,n)=>{const v=res.filter(r=>r.c===c&&r.n===n).map(r=>r.t);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null};
+  function chart(){const W=420,H=160,L=50,B=30,T=18,R=18;
+    const pts=[0,1].map(c=>[6,24].map(n=>med(c,n))),all=pts.flat().filter(v=>v!=null),max=Math.ceil(Math.max(1500,...all)*1.1/500)*500;
+    const x=n=>L+n/30*(W-L-R),y=v=>H-B-(v/max)*(H-B-T);let s='';
+    for(let v=0;v<=max;v+=500)s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" style="stroke:var(--line)"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
+    [6,24].forEach(n=>s+=`<text x="${x(n)}" y="${H-9}" text-anchor="middle">${n} itens</text>`);
+    s+=`<text x="${W-R}" y="${T-3}" text-anchor="end">tempo médio até o toque (ms)</text>`;
+    [['Só cor','var(--accent)'],['Cor e forma','var(--warm)']].forEach((d,c)=>{const p=pts[c];
+      if(p[0]!=null&&p[1]!=null)s+=`<line x1="${x(6)}" y1="${y(p[0])}" x2="${x(24)}" y2="${y(p[1])}" style="stroke:${d[1]};stroke-width:3"/>`;
+      p.forEach((v,q)=>{if(v!=null)s+=`<circle cx="${x(q?24:6)}" cy="${y(v)}" r="5" style="fill:${d[1]}"/>`});
+      s+=`<rect x="${L+8+c*96}" y="${T-12}" width="10" height="10" rx="2" style="fill:${d[1]}"/><text class="v" x="${L+22+c*96}" y="${T-3}">${d[0]}</text>`});
+    $('vs-chart').innerHTML=svg(W,H,s);return pts}
+  function tela(){const tr=plan[k];A.innerHTML='';
+    sh([...Array(24).keys()]).slice(0,tr.n).forEach((c,q)=>{const b=document.createElement('button');b.type='button';const alvo=q===0;
+      const quad=!alvo&&tr.c&&q%2===1,cor=alvo||quad?RED:BLU;
+      b.className='vi'+(quad?' s':'');b.style.background=cor;
+      b.style.left=(4+(c%6)*15.5+Math.random()*5)+'%';b.style.top=(4+Math.floor(c/6)*23.5+Math.random()*7)+'%';
+      b.setAttribute('aria-label',alvo?'alvo: círculo vermelho':'distrator');if(alvo)b.onclick=toque;A.appendChild(b)});
+    t0=performance.now();$('vs-prog').textContent=`Tela ${k+1} de ${plan.length}`}
+  function toque(){res.push({c:plan[k].c,n:plan[k].n,t:performance.now()-t0});k++;A.innerHTML='<div class="msg">+</div>';chart();
+    if(k<plan.length)tm=setTimeout(tela,600);else fim()}
+  function fim(){const p=chart(),r=v=>fmt(Math.round(v));A.innerHTML='<div class="msg">Pronto. O resultado está no gráfico.</div>';$('vs-go').textContent='Refazer';$('vs-prog').textContent='';
+    $('vs-txt').textContent=`Só cor: ${r(p[0][0])} ms com 6 itens e ${r(p[0][1])} ms com 24. Cor e forma: ${r(p[1][0])} ms com 6 itens e ${r(p[1][1])} ms com 24.`}
+  function inicio(){clearTimeout(tm);plan=mk();k=0;res=[];$('vs-txt').textContent='Medindo…';chart();$('vs-go').textContent='Recomeçar';A.innerHTML='<div class="msg">+</div>';tm=setTimeout(tela,700)}
+  $('vs-go').onclick=inicio;leave.push(()=>clearTimeout(tm));
+  A.innerHTML='<div class="msg">Alvo: o círculo vermelho.<br>Toque nele o mais rápido que puder.</div>';chart();
 })();
 
 /* ---------- Strayer & Johnston ---------- */
@@ -1041,14 +1063,14 @@ seg($('st-seg'),['Só dirigindo','Celular na mão','Viva-voz'],i=>{
 /* ---------- interfaces: redesenhe a tela ---------- */
 (function(){
   const T=[
-    {k:'hick',n:'Agrupar o menu',p:'Hick-Hyman: mais alternativas, escolha mais lenta.'},
-    {k:'fitts',n:'Botão principal grande e perto do polegar',p:'Fitts: alvo pequeno e distante demora mais.'},
-    {k:'cor',n:'Dar uma cor única ao aviso',p:'Busca visual: o que é único em cor é achado de imediato.'},
+    {k:'hick',n:'Agrupar o menu',p:'Hick (1952), Hyman (1953): mais alternativas, escolha mais lenta.'},
+    {k:'fitts',n:'Botão principal grande e perto do polegar',p:'Fitts (1954): alvo pequeno e distante leva mais tempo.'},
+    {k:'cor',n:'Dar uma cor única ao aviso',p:'Treisman & Gelade (1980): cor única é achada sem busca item a item.'},
   ];
   const st={};
   const ITENS=['Agendar','Remarcar','Cancelar','Resultados','Receitas','Atestados','Pagamentos','Reembolso','Meus dados','Convênio','Ajuda','Ouvidoria'];
   const GRUPOS=['Consultas','Exames e receitas','Pagamentos','Minha conta'];
-  $('ux-tg').innerHTML=T.map(t=>`<label class="tg" style="font-size:.8em" for="ux-${t.k}"><input type="checkbox" id="ux-${t.k}" data-k="${t.k}"><div><b>${t.n}</b><span>${t.p}</span></div></label>`).join('');
+  $('ux-tg').innerHTML=T.map(t=>`<label class="tg" style="font-size:.74em" for="ux-${t.k}"><input type="checkbox" id="ux-${t.k}" data-k="${t.k}"><div><b>${t.n}</b><span>${t.p}</span></div></label>`).join('');
   function draw(){
     const menu=st.hick?`<div class="menu g">${GRUPOS.map(g=>`<span>${g}</span>`).join('')}</div>`:`<div class="menu">${ITENS.map(g=>`<span>${g}</span>`).join('')}</div>`;
     const ntc=`<div class="ntc ${st.cor?'hot':''}">Sua consulta foi remarcada para sexta, 9h</div>`;
@@ -1061,7 +1083,7 @@ seg($('st-seg'),['Só dirigindo','Celular na mão','Viva-voz'],i=>{
       `<div class="m ${st.fitts?'ok':''}"><span>Dificuldade de alcançar o botão: <b>${fmt(id,1)} bits</b> (${st.fitts?'4 cm de largura, a 3 cm':'0,6 cm de largura, a 12 cm'})</span><div class="track"><div class="fill" style="width:${Math.max(4,id/6*100)}%"></div></div></div>`+
       `<div class="m ${st.cor?'ok':''}"><span>Achar o aviso: <b>${st.cor?'salta aos olhos':'item por item'}</b></span><div class="track"><div class="fill" style="width:${st.cor?12:85}%"></div></div></div>`;
     const n=T.filter(t=>st[t.k]).length;
-    $('ux-txt').textContent=n===3?'Mesmo conteúdo, mesma clínica. Mudou só o que a tela exige da atenção, da decisão e do movimento.':n?`${n} de 3 mudanças aplicadas.`:'Tela original: tudo está lá, mas o usuário precisa procurar, escolher entre 12 opções e alcançar um botão pequeno.';
+    $('ux-txt').textContent=n===3?'Mesmo conteúdo; a tela exige menos busca, menos escolha e menos movimento.':n?`${n} de 3 mudanças aplicadas.`:'Tela original: tudo está lá, mas o usuário precisa procurar, escolher entre 12 opções e alcançar um botão pequeno.';
   }
   $('ux-tg').addEventListener('change',e=>{st[e.target.dataset.k]=e.target.checked;draw()});
   draw();
@@ -1092,28 +1114,36 @@ seg($('st-seg'),['Só dirigindo','Celular na mão','Viva-voz'],i=>{
   $('er-run').onclick=()=>{idle();S2[mode].forEach((l,k)=>tm.push(setTimeout(()=>{const p=document.createElement('p');p.className=l[0];p.textContent=l[1];$('er-talk').appendChild(p)},500+k*850)))};
 })();
 
-/* ---------- reconhecimento de pessoas ---------- */
+/* ---------- Goal Management Training: sessões (Levine et al., 2011, tabela 2) ---------- */
 (function(){
-  const R=[
-    {a:'art. 6º',on:'Antes de tudo, a testemunha descreve a pessoa com as próprias palavras.',off:'A testemunha é levada direto para ver o suspeito.'},
-    {a:'art. 7º',on:'Aviso: o autor do crime pode não estar entre as pessoas.',off:'“É este aqui, não é?”'},
-    {a:'art. 8º',on:'O suspeito aparece ao lado de 4 pessoas parecidas com ele.',off:'O suspeito aparece sozinho.'},
-    {a:'art. 9º',on:'Ninguém comenta a escolha da testemunha.',off:'“Isso, é ele mesmo.”'},
-    {a:'art. 5º',on:'Tudo é gravado, inclusive o grau de certeza.',off:'Nada fica registrado.'},
-    {a:'art. 2º',on:'O reconhecimento é feito uma única vez.',off:'O reconhecimento é repetido depois, na audiência.'},
+  const G=[
+    ['Deslizes','Definir o que é meta e o que é distração; reconhecer os lapsos de ação do dia a dia e as consequências deles.','Monitoramento dos próprios erros'],
+    ['Parar o piloto automático','Distinguir hábito de controle; ver como o comportamento automático leva a erros; aprender a interrompê-lo.','Processamento automático e controlado'],
+    ['O quadro mental','A memória de trabalho como um quadro que mantém a meta à vista. Usar o “PARE!” para conferir o que está no quadro. Exercício de atenção plena.','Memória de trabalho'],
+    ['Declarar a meta','Dizer a meta em voz alta para reativá-la na memória de trabalho. Ciclo PARE e DECLARE.','Memória de trabalho e linguagem'],
+    ['Tomar decisões','Lidar com metas que competem entre si; usar listas de tarefas dentro do ciclo PARE e DECLARE.','Decisão'],
+    ['Dividir a tarefa','Quebrar uma meta grande em submetas que cabem na memória de trabalho.','Planejamento'],
+    ['Conferir','Parar o que está fazendo para comparar o resultado com a meta.','Monitoramento'],
   ];
-  const st=R.map(()=>false);
-  const fig=l=>`<div><svg viewBox="0 0 40 70" aria-hidden="true"><circle cx="20" cy="13" r="10" style="fill:var(--neutro)"/><path d="M4 70V42a16 16 0 0 1 32 0v28z" style="fill:var(--neutro)"/></svg>${l}</div>`;
-  function draw(){
-    $('lu-proc').innerHTML=R.map((r,i)=>`<label class="${st[i]?'on':''}" for="lu-${i}"><input type="checkbox" id="lu-${i}" data-i="${i}" ${st[i]?'checked':''}><small>${r.a}</small><span>${st[i]?r.on:r.off}</span></label>`).join('');
-    $('lu-fig').innerHTML=st[2]?[1,2,3,4,5].map(n=>fig(n)).join(''):fig('suspeito');
-    const n=st.filter(Boolean).length;
-    $('lu-big').innerHTML=`${n} de 6<small>proteções da memória ativas</small>`;
-    $('lu-txt').textContent=n===0?'Cada passo sugere a resposta à testemunha, e a lembrança original pode ser alterada sem que ela perceba.':n===6?'O procedimento passa a tratar a memória como uma prova frágil, que se contamina.':'Ligue e desligue cada regra para ver o que muda na cena.';
-  }
-  $('lu-proc').addEventListener('change',e=>{st[+e.target.dataset.i]=e.target.checked;draw()});
-  $('lu-off').onclick=()=>{st.fill(false);draw()};$('lu-on').onclick=()=>{st.fill(true);draw()};
-  draw();
+  seg($('gm-seg'),G.map((g,i)=>String(i+1)),i=>{const g=G[i];$('gm-nome').textContent=`${i+1}. ${g[0]}`;$('gm-obj').textContent=g[1];$('gm-proc').textContent='Processo: '+g[2]});
+})();
+
+/* ---------- reserva cognitiva: afirmações da matéria e estudos ---------- */
+(function(){
+  const C=[
+    ['Lesões de Alzheimer no cérebro, sem sintomas','','Sustentado','Em 137 autópsias de idosos avaliados em vida, 10 tinham muitas placas e desempenho entre os melhores do grupo. Tinham cérebros mais pesados e mais neurônios; os autores falam em “reserva”.','Katzman et al. (1988), Annals of Neurology, 23(2), 138-144.'],
+    ['Escolaridade e trabalho complexo protegem','p','Sustentado como associação','593 idosos acompanhados por 1 a 4 anos: risco de demência cerca de 2 vezes maior com baixa escolaridade (RR 2,02) ou baixa ocupação (RR 2,25). Estudo observacional: os próprios autores admitem que a escolaridade pode só dificultar a detecção.','Stern et al. (1994), JAMA, 271(13), 1004-1010.'],
+    ['A escrita das freiras aos 22 anos previu o Alzheimer','p','Sustentado, com amostra pequena','Autobiografias escritas aos 22 anos, em média. Baixa densidade de ideias se associou a pior cognição 58 anos depois, em 93 freiras. O Alzheimer foi confirmado em autópsia em 14 delas.','Snowdon et al. (1996), JAMA, 275(7), 528-532.'],
+    ['Reserva cerebral é gerar novos neurônios','f','Impreciso','Para o autor do conceito, a reserva cerebral é um modelo passivo (tamanho do cérebro, número de neurônios). A reserva cognitiva é ativa: uso mais eficiente das redes ou recrutamento de redes alternativas.','Stern (2002), JINS, 8(3), 448-460.'],
+    ['Falar dois idiomas protege','f','Controverso','Em 184 pacientes de uma clínica, os bilíngues tiveram sintomas 4 anos mais tarde (estudo retrospectivo). Na meta-análise dos estudos prospectivos, não houve proteção: razão de chances de 0,96 (IC 95% de 0,74 a 1,23).','Bialystok et al. (2007), Neuropsychologia, 45(2); Mukadam et al. (2017), Journal of Alzheimer’s Disease, 58(1).'],
+    ['Jogos e palavras cruzadas fortalecem a reserva','f','Evidência fraca','É o limite do slide anterior: o treino melhora a tarefa treinada, e há pouca evidência de ganho em tarefas distantes ou no dia a dia.','Simons et al. (2016), Psychological Science in the Public Interest, 17(3), 103-186.'],
+    ['Nunca é tarde para começar','p','Sustentado em parte','Ensaio com sorteio (FINGER): 1.260 pessoas de 60 a 77 anos em risco. Dieta, exercício, treino cognitivo e controle vascular por 2 anos melhoraram a cognição um pouco mais que a orientação geral (0,20 contra 0,16 no escore global).','Ngandu et al. (2015), The Lancet, 385(9984), 2255-2263.'],
+  ];
+  $('rc-pick').innerHTML=C.map(c=>`<button type="button" aria-pressed="false">${c[0]}</button>`).join('');
+  const bs=[...$('rc-pick').children];
+  function pick(i){bs.forEach((x,q)=>x.setAttribute('aria-pressed',q===i));const c=C[i];$('rc-v').className='verd '+c[1];$('rc-v').textContent=c[2];$('rc-txt').textContent=c[3];$('rc-ref').textContent=c[4]}
+  bs.forEach((x,i)=>x.onclick=()=>pick(i));
+  $('rc-v').className='verd f';$('rc-v').textContent='?';$('rc-txt').textContent='Escolha uma afirmação da matéria.';
 })();
 
 /* ---------- gráficos ---------- */
@@ -1190,84 +1220,90 @@ function serie(el,labels,vals,o){o=o||{};const W=440,H=240,l=44,r=14,t=18,bm=26,
   seg($('cp-val'),['Proporção','Nº absoluto'],i=>{ab=i;draw()},1);
 })();
 
-/* valor suspeito */
-(function(){
-  const L=['3º/23','6º/23','3º/24','6º/24','2º/25','3º/25','6º/25','3º/26'],V=[327,328,360,371,1,383,355,383];
-  seg($('un-seg'),['Como no painel original','Com o valor marcado'],i=>{serie($('un-chart'),L,V,{tipo:'barras',zero:true,sus:i?[4]:[]});
-    $('un-txt').textContent=i?'O indicador é semestral, coletado no 3º e no 6º bimestres. O ponto de “1 unidade” é um registro isolado fora da coleta, e não um dado comparável.':'De 371 unidades para 1, e de volta a 383. Quem lê depressa procura uma causa: uma crise, uma mudança de regra.'});
-})();
 
-/* estudo das quatro visualizações: % de participantes (n = 25; mapa n = 24) */
-(function(){
-  const V=[
-    ['1. Barras “Grupo A, B, C, D”','Barras simples, sem nenhum rótulo social.',[56,28,16],[68,4,28,0],'Sem saber quem são os grupos, parte dos leitores explica a diferença pelo aluno ou pela aula.'],
-    ['2. Barras com raça e gênero','O mesmo gráfico, agora com “meninos brancos”, “meninas pretas” etc.',[100,0,0],[72,16,12,0],'Mudou só o nome dos grupos. Todas as explicações passam a ser estruturais, e a ação concreta se mantém.'],
-    ['3. Tabela por região','Tabela numérica por região do país, com dois grupos.',[100,0,0],[44,12,40,4],'A explicação continua estrutural, mas as propostas ficam genéricas.'],
-    ['4. Mapa','O mesmo recorte regional em um mapa colorido.',[96,0,0],[29,21,42,4],'A visualização mais elaborada foi a que menos gerou ação concreta na escola.'],
-  ];
-  seg($('ev-seg'),V.map(v=>v[0]),i=>{const v=V[i];$('ev-desc').textContent=v[1];$('ev-txt').textContent=v[4];
-    bars($('ev-at'),[{l:'Causas estruturais',v:v[2][0],c:'hi'},{l:'Escola ou aula',v:v[2][1]},{l:'O próprio aluno',v:v[2][2],c:'warm'}],100,0,'%');
-    bars($('ev-ac'),[{l:'Concreta, na escola',v:v[3][0],c:'hi'},{l:'Política ou estrutural',v:v[3][1]},{l:'Genérica, sem alvo',v:v[3][2],c:'warm'}],100,0,'%')});
-})();
 
-/* inferência: duas escolas iguais */
+
+
+/* inferência: acaso, margem de erro e diferença verdadeira */
 (function(){
-  const NS=[10,30,100,1000];let n=10,wa=0,wb=0,tot=0;
+  const NS=[10,30,100,1000];let n=10,dif=0,mg=0,wa=0,wb=0,fora=0,tot=0,last=[250,250];
   const norm=()=>{let u=0,v=0;while(!u)u=Math.random();v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
-  const samp=()=>{let s=0;for(let i=0;i<n;i++)s+=250+50*norm();return s/n};
-  function draw(a,b){const lo=200,hi=300,W=420,H=170,L=70,pw=W-L-50;const x=v=>L+Math.max(0,Math.min(1,(v-lo)/(hi-lo)))*pw;let s='';
-    [200,225,250,275,300].forEach(v=>s+=`<line x1="${x(v)}" x2="${x(v)}" y1="14" y2="${H-26}" style="stroke:var(--line)"/><text x="${x(v)}" y="${H-8}" text-anchor="middle">${v}</text>`);
-    [['Escola A',a,'var(--accent)'],['Escola B',b,'var(--warm)']].forEach((d,i)=>s+=`<text x="${L-8}" y="${52+i*56}" text-anchor="end">${d[0]}</text><rect x="${L}" y="${32+i*56}" width="${x(d[1])-L}" height="32" rx="3" style="fill:${d[2]}"/><text class="v" x="${x(d[1])+6}" y="${53+i*56}">${fmt(d[1],0)}</text>`);
+  const samp=m=>{let s=0;for(let i=0;i<n;i++)s+=m+50*norm();return s/n};
+  const margem=()=>2*Math.SQRT2*50/Math.sqrt(n);
+  function draw(a,b){const lo=200,hi=310,W=420,H=122,L=70,pw=W-L-50;const x=v=>L+Math.max(0,Math.min(1,(v-lo)/(hi-lo)))*pw;let s='';const e=2*50/Math.sqrt(n);
+    [200,225,250,275,300].forEach(v=>s+=`<line x1="${x(v)}" x2="${x(v)}" y1="8" y2="${H-24}" style="stroke:var(--line)"/><text x="${x(v)}" y="${H-8}" text-anchor="middle">${v}</text>`);
+    [['Escola A',a,'var(--accent)'],['Escola B',b,'var(--warm)']].forEach((d,i)=>{const yy=14+i*38;
+      s+=`<text x="${L-8}" y="${yy+17}" text-anchor="end">${d[0]}</text><rect x="${L}" y="${yy}" width="${x(d[1])-L}" height="26" rx="3" style="fill:${d[2]};opacity:${mg?.55:1}"/>`;
+      if(mg)s+=`<line x1="${x(d[1]-e)}" x2="${x(d[1]+e)}" y1="${yy+13}" y2="${yy+13}" style="stroke:var(--fg);stroke-width:2.5"/><line x1="${x(d[1]-e)}" x2="${x(d[1]-e)}" y1="${yy+6}" y2="${yy+20}" style="stroke:var(--fg);stroke-width:2.5"/><line x1="${x(d[1]+e)}" x2="${x(d[1]+e)}" y1="${yy+6}" y2="${yy+20}" style="stroke:var(--fg);stroke-width:2.5"/>`;
+      s+=`<text class="v" x="${x(mg?d[1]+e:d[1])+6}" y="${yy+18}">${fmt(d[1],0)}</text>`});
     $('if-chart').innerHTML=svg(W,H,s)}
-  function one(){const a=samp(),b=samp();tot++;a>b?wa++:wb++;return[a,b]}
-  function show2(a,b){draw(a,b);const d=Math.abs(a-b);$('if-big').innerHTML=`${fmt(d,1)}<small>pontos de diferença</small>`;
-    $('if-txt').textContent=`Nesta avaliação, a escola ${a>b?'A':'B'} ficou na frente, com ${n} alunos avaliados em cada uma.`;
-    $('if-tally').textContent=`Em ${tot} ${tot>1?'avaliações':'avaliação'}: A na frente ${wa}, B na frente ${wb}.`}
-  function reset(){wa=wb=tot=0;const r=one();show2(r[0],r[1])}
+  function one(){const a=samp(250),b=samp(250+dif);tot++;a>b?wa++:wb++;if(Math.abs(a-b)>margem())fora++;last=[a,b];return last}
+  function show2(){const a=last[0],b=last[1],d=Math.abs(a-b),m=margem();draw(a,b);
+    $('if-big').innerHTML=`${fmt(d,1)}<small>pontos de diferença</small>`;
+    $('if-txt').textContent=mg?`Com ${fmt(n)} alunos por escola, o acaso sozinho produz diferenças menores que ${fmt(m,1)} pontos em 95% das vezes. A diferença observada está ${d>m?'fora':'dentro'} dessa margem.`:`Nesta avaliação, a escola ${a>b?'A':'B'} ficou na frente, com ${fmt(n)} alunos avaliados em cada uma.`;
+    $('if-tally').textContent=mg?`Em ${tot} ${tot>1?'avaliações':'avaliação'}: diferença fora da margem em ${fora}.`:`Em ${tot} ${tot>1?'avaliações':'avaliação'}: A na frente ${wa}, B na frente ${wb}.`}
+  function reset(){wa=wb=fora=tot=0;one();show2()}
   seg($('if-n'),NS.map(v=>fmt(v)),i=>{n=NS[i];reset()});
-  $('if-go').onclick=()=>{const r=one();show2(r[0],r[1])};
-  $('if-10').onclick=()=>{let r;for(let i=0;i<20;i++)r=one();show2(r[0],r[1])};
+  seg($('if-d'),['Nenhuma','B 15 pontos acima'],i=>{dif=i?15:0;reset()});
+  seg($('if-m'),['Só as médias','Com margem de erro'],i=>{mg=i;show2()});
+  $('if-go').onclick=()=>{one();show2()};
+  $('if-10').onclick=()=>{for(let i=0;i<20;i++)one();show2()};
 })();
 
 /* ---------- referências ---------- */
 const REFS=[
-"Arnett, J. J. (2008). The neglected 95%: why American psychology needs to become less American. American Psychologist, 63(7), 602-614.",
 "Baddeley, A., & Wilson, B. A. (1994). When implicit learning fails: amnesia and the problem of error elimination. Neuropsychologia, 32(1), 53-68.",
-"Cleveland, W. S., & McGill, R. (1984). Graphical perception: theory, experimentation, and application to the development of graphical methods. Journal of the American Statistical Association, 79(387), 531-554.",
+"BBC News Brasil (2022, 30 abr.). O que é reserva cognitiva, que deve ser fortalecida para proteger o cérebro de doenças. bbc.com/portuguese/internacional-61284871",
+"Bialystok, E., Craik, F. I. M., & Freedman, M. (2007). Bilingualism as a protection against the onset of symptoms of dementia. Neuropsychologia, 45(2), 459-464.",
 "Churchland, P. S. (1986). Neurophilosophy: toward a unified science of the mind-brain. MIT Press.",
 "Cicerone, K. D., et al. (2019). Evidence-based cognitive rehabilitation: systematic review of the literature from 2009 through 2014. Archives of Physical Medicine and Rehabilitation, 100(8), 1515-1533.",
+"Clark, A. (2013). Whatever next? Predictive brains, situated agents, and the future of cognitive science. Behavioral and Brain Sciences, 36(3), 181-204.",
+"Cleveland, W. S., & McGill, R. (1984). Graphical perception: theory, experimentation, and application to the development of graphical methods. Journal of the American Statistical Association, 79(387), 531-554.",
 "Conselho Nacional de Justiça (2022). Resolução nº 484, de 19 de dezembro de 2022.",
 "DellaVigna, S., & Linos, E. (2022). RCTs to scale: comprehensive evidence from two nudge units. Econometrica, 90(1), 81-116.",
 "Federal Trade Commission (2016, 5 jan.). Lumosity to pay $2 million to settle FTC deceptive advertising charges for its “brain training” program.",
 "Fitts, P. M. (1954). The information capacity of the human motor system in controlling the amplitude of movement. Journal of Experimental Psychology, 47(6), 381-391.",
 "Gomez-Uribe, C. A., & Hunt, N. (2015). The Netflix recommender system: algorithms, business value, and innovation. ACM Transactions on Management Information Systems, 6(4), art. 13.",
-"Henrich, J., Heine, S. J., & Norenzayan, A. (2010). The weirdest people in the world? Behavioral and Brain Sciences, 33(2-3), 61-83.",
 "Hick, W. E. (1952). On the rate of gain of information. Quarterly Journal of Experimental Psychology, 4(1), 11-26.",
 "Hyman, R. (1953). Stimulus information as a determinant of reaction time. Journal of Experimental Psychology, 45(3), 188-196.",
 "Innocence Project. DNA exonerations in the United States (1989-2020). innocenceproject.org",
 "Johnson, E. J., & Goldstein, D. (2003). Do defaults save lives? Science, 302(5649), 1338-1339.",
+"Katzman, R., et al. (1988). Clinical, pathological, and neurochemical changes in dementia: a subgroup with preserved mental status and numerous neocortical plaques. Annals of Neurology, 23(2), 138-144.",
+"Levine, B., et al. (2000). Rehabilitation of executive functioning: an experimental-clinical validation of goal management training. Journal of the International Neuropsychological Society, 6(3), 299-312.",
+"Levine, B., et al. (2011). Rehabilitation of executive functioning in patients with frontal lobe brain damage with goal management training. Frontiers in Human Neuroscience, 5, 9.",
+"Libet, B., Gleason, C. A., Wright, E. W., & Pearl, D. K. (1983). Time of conscious intention to act in relation to onset of cerebral activity (readiness-potential). Brain, 106(3), 623-642.",
 "Loftus, E. F., & Palmer, J. C. (1974). Reconstruction of automobile destruction. Journal of Verbal Learning and Verbal Behavior, 13(5), 585-589.",
 "Madrian, B. C., & Shea, D. F. (2001). The power of suggestion: inertia in 401(k) participation and savings behavior. Quarterly Journal of Economics, 116(4), 1149-1187.",
 "Maier, M., et al. (2022). No evidence for nudging after adjusting for publication bias. PNAS, 119(31), e2200300119.",
+"Malpass, R. S., & Devine, P. G. (1981). Eyewitness identification: lineup instructions and the absence of the offender. Journal of Applied Psychology, 66(4), 482-489.",
 "Mathur, A., et al. (2019). Dark patterns at scale: findings from a crawl of 11K shopping websites. Proceedings of the ACM on Human-Computer Interaction, 3(CSCW), art. 81.",
 "Mertens, S., Herberz, M., Hahnel, U. J. J., & Brosch, T. (2022). The effectiveness of nudging: a meta-analysis of choice architecture interventions across behavioral domains. PNAS, 119(1), e2107346118. Correção: 119(19), e2204059119.",
-"Open Science Collaboration (2015). Estimating the reproducibility of psychological science. Science, 349(6251), aac4716.",
+"Mukadam, N., Sommerlad, A., & Livingston, G. (2017). The relationship of bilingualism compared to monolingualism to the risk of cognitive decline or dementia: a systematic review and meta-analysis. Journal of Alzheimer's Disease, 58(1), 45-54.",
+"Ngandu, T., et al. (2015). A 2 year multidomain intervention of diet, exercise, cognitive training, and vascular risk monitoring versus control to prevent cognitive decline in at-risk elderly people (FINGER): a randomised controlled trial. The Lancet, 385(9984), 2255-2263.",
 "Petersen, S. E., & Posner, M. I. (2012). The attention system of the human brain: 20 years after. Annual Review of Neuroscience, 35, 73-89.",
-"Poldrack, R. A. (2006). Can cognitive processes be inferred from neuroimaging data? Trends in Cognitive Sciences, 10(2), 59-63.",
-"Posner, M. I. (1980). Orienting of attention. Quarterly Journal of Experimental Psychology, 32(1), 3-25.",
 "Posner, M. I., & Petersen, S. E. (1990). The attention system of the human brain. Annual Review of Neuroscience, 13, 25-42.",
+"Schacter, D. L., & Addis, D. R. (2007). The cognitive neuroscience of constructive memory: remembering the past and imagining the future. Philosophical Transactions of the Royal Society B, 362(1481), 773-786.",
 "Schaffner, B., et al. (2025). An experimental study of Netflix use and the effects of autoplay on watching behaviors. Proceedings of the ACM on Human-Computer Interaction, 9(2).",
+"Schurger, A., Sitt, J. D., & Dehaene, S. (2012). An accumulator model for spontaneous neural activity prior to self-initiated movement. PNAS, 109(42), E2904-E2913.",
 "Simons, D. J., et al. (2016). Do “brain-training” programs work? Psychological Science in the Public Interest, 17(3), 103-186.",
+"Snowdon, D. A., et al. (1996). Linguistic ability in early life and cognitive function and Alzheimer's disease in late life: findings from the Nun Study. JAMA, 275(7), 528-532.",
 "Stein, L. M. (coord.) (2015). Avanços científicos em psicologia do testemunho aplicados ao reconhecimento pessoal e aos depoimentos forenses. SAL/Ministério da Justiça (Pensando o Direito, n. 59).",
+"Stern, Y. (2002). What is cognitive reserve? Theory and research application of the reserve concept. Journal of the International Neuropsychological Society, 8(3), 448-460.",
+"Stern, Y., et al. (1994). Influence of education and occupation on the incidence of Alzheimer's disease. JAMA, 271(13), 1004-1010.",
 "Stokes, D. E. (1997). Pasteur’s quadrant: basic science and technological innovation. Brookings Institution Press.",
 "Strayer, D. L., & Johnston, W. A. (2001). Driven to distraction: dual-task studies of simulated driving and conversing on a cellular telephone. Psychological Science, 12(6), 462-466.",
-"Superior Tribunal de Justiça (2020). Habeas Corpus 598.886/SC, Sexta Turma, rel. Min. Rogerio Schietti Cruz, julgado em 27/10/2020.",
 "Sunstein, C. R. (2014). Nudging: a very short guide. Journal of Consumer Policy, 37(4), 583-588.",
 "Sunstein, C. R. (2020). Sludge audits. Behavioural Public Policy (publicação online).",
+"Superior Tribunal de Justiça (2020). Habeas Corpus 598.886/SC, Sexta Turma, rel. Min. Rogerio Schietti Cruz, julgado em 27/10/2020.",
 "Thaler, R. H., & Sunstein, C. R. (2008). Nudge: improving decisions about health, wealth, and happiness. Yale University Press.",
 "Treisman, A. M., & Gelade, G. (1980). A feature-integration theory of attention. Cognitive Psychology, 12(1), 97-136.",
+"Tversky, A., & Kahneman, D. (1971). Belief in the law of small numbers. Psychological Bulletin, 76(2), 105-110.",
+"United States (2015). Executive Order 13707: Using behavioral science insights to better serve the American people.",
+"Weinberg, J., et al. (1977). Visual scanning training effect on reading-related tasks in acquired right brain damage. Archives of Physical Medicine and Rehabilitation, 58(11), 479-486.",
+"Wells, G. L. (1984). The psychology of lineup identifications. Journal of Applied Social Psychology, 14(2), 89-103.",
 "Wells, G. L., & Bradfield, A. L. (1998). “Good, you identified the suspect”: feedback to eyewitnesses distorts their reports of the witnessing experience. Journal of Applied Psychology, 83(3), 360-376.",
-"United States (2015). Executive Order 13707: Using behavioral science insights to better serve the American people."
+"Wells, G. L., et al. (2020). Policy and procedure recommendations for the collection and preservation of eyewitness identification evidence. Law and Human Behavior, 44(1), 3-36.",
+"Wixted, J. T., & Wells, G. L. (2017). The relationship between eyewitness confidence and identification accuracy: a new synthesis. Psychological Science in the Public Interest, 18(1), 10-65."
 ];
 $('refs').innerHTML=REFS.map(r=>`<p>${r.replace(/&/g,'&amp;')}</p>`).join('');
 
